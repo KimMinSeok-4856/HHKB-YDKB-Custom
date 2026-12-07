@@ -20,12 +20,32 @@ HHKB Professional 2 + YDKB BLE 컨트롤러 하드웨어를 기반으로, 순정
 ```text
 HHKB-YDKB-Custom/
 ├── docs/
-│   └── architecture.md        # 하드웨어/칩셋/UART 프로토콜/부트로더 분석 문서
+│   ├── architecture.md        # 하드웨어/칩셋/UART 프로토콜/부트로더 분석 문서
+│   └── multipairing-spec.md   # 2-Layer 멀티페어링 프로토콜 및 커스텀 키코드 명세
 ├── firmware/
 │   ├── mcu-qmk/               # ATmega32U4 커스텀 Vial-QMK 소스 (hhkb_ble + ble51)
-│   └── ble-nrf51/             # nRF51822 4슬롯 멀티페어링 커스텀 BLE 펌웨어 설계 및 소스
+│   └── ble-nrf51/             # nRF51822 4슬롯 커스텀 BLE 펌웨어 링커/설계
+├── scripts/
+│   ├── build_mcu.ps1          # QMK MSYS 기반 HHKB_BLE.BIN 원클릭 빌드 스크립트
+│   └── pack_ble_dfu.py        # nRF51822 Legacy DFU v0.5 OTA zip 패키저 (CRC16 검증 완료)
+├── dist/
+│   └── HHKB_BLE.BIN           # 빌드된 커스텀 MCU 펌웨어 (26,624B LUFA-MS 포맷)
 └── reference/                 # 순정 복구용 공식 Vial 펌웨어 및 VIA JSON 백업
 ```
+
+## Phase 1 커스텀 Vial-QMK 빌드 및 단축키
+
+### 빌드 방법 (Windows + QMK MSYS)
+```powershell
+.\scripts\build_mcu.ps1
+```
+생성된 `dist/HHKB_BLE.BIN`을 부트로더 모드(`Esc` 누른 채 USB 연결)의 `HHKB_BLE` 드라이브에 덮어쓰기하면 즉시 적용됩니다.
+
+### 추가된 멀티페어링 및 커스텀 기능
+- **`Fn + RAlt` = `Right Ctrl`** 기본 키맵 내장 (Vial/VIA로 언제든 실시간 변경 가능)
+- **`Fn + Q`** (`USER00` / `LShift+RShift+U`): USB ↔ 블루투스 전환
+- **`Fn + W`** (`USER05` / `LShift+RShift+D`): 블루투스 기기 전환 (A ↔ B, `LCtrl` 동시 입력 시 검색 모드 ON)
+- **`LShift + RShift + 1~4`** (`USER06~09` = `BT 1~4`): 4슬롯 전환 (`LCtrl` 동시 입력 시 슬롯 페어링, 순정 Adafruit BLE에서는 자동으로 기기 전환 폴백)
 
 ## 참고 리포지토리
 

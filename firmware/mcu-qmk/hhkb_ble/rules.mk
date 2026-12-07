@@ -23,6 +23,7 @@ NKRO_ENABLE             = yes # Enable N-Key Rollover
 BACKLIGHT_ENABLE        = no  # Enable keyboard backlight functionality
 RGBLIGHT_ENABLE         = no
 LTO_ENABLE              = yes 
+EXTRAFLAGS             += -Wno-error=implicit-function-declaration -Wno-error=int-conversion -Wno-error=incompatible-pointer-types
 
 # project specific files
 SRC = \

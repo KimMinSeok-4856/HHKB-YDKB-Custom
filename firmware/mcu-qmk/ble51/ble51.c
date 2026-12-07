@@ -304,7 +304,7 @@ static void send_keyboard(report_keyboard_t *report)
         if (report->mods == 0 && report->keys[0] == 0) {
             const char *result = ble51_gets();
             dprintf("rpt_Clear %X: %s\n", timer_read(), result);
-            //result is 'O'K¡£
+            //result is 'O'Kã€‚
             if (result[0] == 'O') {
                 g_u8_kbd_report_clear_failed_count = 0;
             } else {
@@ -418,7 +418,7 @@ void ble51_consumer_task(void)
         } else {
             static uint16_t sending_consumer_timer = 0;  //controll repeat speed to be similar to USB 
             //if (++sending_consumer_step >= (0xF3 - consumer_ble51_data)) {
-            // Ê¹ÓÃ ble51_puts() Ìæ´ú ble51_cmd()ºó£¬Ê±¼ä¸ü¿ì¡£ËùÒÔ·¢ËÍ¼ä¸ôÐèÒªÔö´ó¡£//0xe9 volup
+            // ä½¿ç”¨ ble51_puts() æ›¿ä»£ ble51_cmd()åŽï¼Œæ—¶é—´æ›´å¿«ã€‚æ‰€ä»¥å‘é€é—´éš”éœ€è¦å¢žå¤§ã€‚//0xe9 volup
             if (timer_elapsed(sending_consumer_timer) > 40) {
                 sending_consumer_timer = timer_read();
                 send_consumer(consumer_ble51_data);
@@ -464,6 +464,26 @@ uint8_t ble51_get_connection_status(void)
 void ble51_del_bonds(void)
 {
     ble51_init_cmd("AT+GAPDELBONDS\n");
+}
+
+void ble51_device_switch(void)
+{
+    ble51_cmd("AT+GAPDISCONNECT\n");
+    WAIT_MS(100);
+    ble51_cmd("AT+GAPSTARTADV\n");
+}
+
+void ble51_select_slot(uint8_t slot, bool pair_mode)
+{
+    sprintf(ble51_buf, pair_mode ? "AT+BTPAIR=%d\n" : "AT+BTSLOT=%d\n", slot);
+    const char *res = ble51_cmd(ble51_buf);
+    if (!(res[0] == 'O' && res[1] == 'K')) {
+        /* Fallback for stock Adafruit Bluefruit LE (0.8.1 / 0.8.2) firmware */
+        ble51_device_switch();
+        if (pair_mode) {
+            ble51_cmd("AT+GAPSETADVDATA=02-01-06\n");
+        }
+    }
 }
 
 #endif

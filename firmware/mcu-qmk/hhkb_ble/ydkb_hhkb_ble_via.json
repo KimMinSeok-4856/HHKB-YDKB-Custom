@@ -12,7 +12,12 @@
     {"name": "RESET", "title": "Enter FLASH Mode when pressed with LCtrl.", "shortName": "RESET"},
     {"name": "BATTERY LEVEL", "title": "Outputs battery level in text (Shortcut: LShift+RShift+V)", "shortName": "BAT%"},
     {"name": "LOCK MODE", "title": "Make the keyboard enter lock mode and can be only waked up by pressing F and J.", "shortName": "Lk.M"} ,
-    {"name": "INNER USB", "title": "Toggle inner USB on/off.", "shortName": "i.USB"}
+    {"name": "INNER USB", "title": "Toggle inner USB on/off.", "shortName": "i.USB"},
+    {"name": "BT SWITCH", "title": "Switch Bluetooth device (A <-> B). Hold LCtrl for discoverable.", "shortName": "BT_SW"},
+    {"name": "BT SLOT 1", "title": "Switch to BT Slot 1 (LCtrl: Pair Slot 1).", "shortName": "BT 1"},
+    {"name": "BT SLOT 2", "title": "Switch to BT Slot 2 (LCtrl: Pair Slot 2).", "shortName": "BT 2"},
+    {"name": "BT SLOT 3", "title": "Switch to BT Slot 3 (LCtrl: Pair Slot 3).", "shortName": "BT 3"},
+    {"name": "BT SLOT 4", "title": "Switch to BT Slot 4 (LCtrl: Pair Slot 4).", "shortName": "BT 4"}
   ], 
   "layouts": {
     "labels":[["Keyboard Layout (US or JIS)", "HHKB Pro 1/2(US)", "HHKB Pro JP(JIS)"]], 

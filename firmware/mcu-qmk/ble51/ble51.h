@@ -30,6 +30,8 @@ void ble51_set_blehiden(uint8_t mode);
 void ble51_set_blename(char *s);
 uint8_t ble51_get_connection_status(void);
 void ble51_del_bonds(void);
+void ble51_device_switch(void);
+void ble51_select_slot(uint8_t slot, bool pair_mode);
 
 extern uint8_t ble51_stop_sending;
 //Confirm the result when all keys pop up

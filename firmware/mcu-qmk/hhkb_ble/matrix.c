@@ -55,6 +55,9 @@ struct {
     uint8_t final_col;
 } hhkb_matrix;
 
+void hook_keyboard_loop(void);
+void led_all_off(void);
+
 void matrix_scan_user(void) {}
 __attribute__ ((weak))
 void matrix_scan_kb(void) {
@@ -66,12 +69,12 @@ static uint8_t wake_scan = 0;
 
 bool is_ver_jp = 0;
 
-void hook_early_init()
+void hook_early_init(void)
 {
     /* led init */
     led_all_off();
     //check the eeprom layout if it is JP
-    if (eeprom_read_byte(VIA_EEPROM_LAYOUT_OPTIONS_ADDR) == 1) is_ver_jp = 1;  //0 us, 1 jp
+    if (eeprom_read_byte((const uint8_t *)VIA_EEPROM_LAYOUT_OPTIONS_ADDR) == 1) is_ver_jp = 1;  //0 us, 1 jp
 
     // always try hardware reset.
     if (1) { 

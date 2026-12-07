@@ -45,14 +45,23 @@ void led_set_user(uint8_t usb_led)
 
 void post_process_record_user(uint16_t keycode, keyrecord_t *record) {
     if (record->event.pressed) {
-        static const uint8_t userx_to_command[4] = {
-            KC_U, // 0 Host Switch 
-            KC_B, // 1 Reset
-            KC_V, // 2 Output Battery Value
-            KC_L  // 3 Lock Mode
+        static const uint8_t userx_to_command[10] = {
+            KC_U,  // USER00: BT/USB Switch
+            KC_B,  // USER01: Reset / Bootloader
+            KC_V,  // USER02: Output Battery Value
+            KC_L,  // USER03: Lock Mode
+            KC_NO, // USER04: Inner USB Toggle (handled below)
+            KC_D,  // USER05: BT Device Switch (A <-> B)
+            KC_1,  // USER06: BT Slot 1 (LCtrl: Pair 1)
+            KC_2,  // USER07: BT Slot 2 (LCtrl: Pair 2)
+            KC_3,  // USER08: BT Slot 3 (LCtrl: Pair 3)
+            KC_4   // USER09: BT Slot 4 (LCtrl: Pair 4)
         };
-        if (keycode >= USER00 && keycode < USER04) command_extra(userx_to_command[keycode-USER00]);
-        else if (keycode == USER04) DDRF ^= (1<<7);
+        if (keycode == USER04) {
+            DDRF ^= (1<<7);
+        } else if (keycode >= USER00 && keycode <= USER09) {
+            command_extra(userx_to_command[keycode - USER00]);
+        }
     }
     #if 0
     static uint8_t mod_keys_registered;

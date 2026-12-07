@@ -84,6 +84,7 @@ uint8_t battery_percentage = 12; // default 12 for ble51_boot_off.
 #endif
 
 uint8_t ble_set_code = 0;
+static bool ble_set_pair = false;
 
 uint8_t low_battery = 0;
 
@@ -296,6 +297,15 @@ void ble51_task(void)
                 ble51_cmd("ATZ\n");
                 ble51_puts("AT+GAPSETADVDATA=02-01-0");
                 ble51_cmd("6\n");
+            } else if (ble_set_code == KC_D) {
+                bt_connected = 0;
+                display_connection_status_check_times = 1;
+                ble51_device_switch();
+            } else if (ble_set_code >= KC_1 && ble_set_code <= KC_4) {
+                bt_connected = 0;
+                display_connection_status_check_times = 1;
+                ble51_select_slot((uint8_t)(ble_set_code - KC_1 + 1), ble_set_pair);
+                ble_set_pair = false;
             }
             ble_set_code = 0;
         }
@@ -433,6 +443,16 @@ bool command_extra(uint8_t code)
 #ifndef NOT_BLE
         case KC_U:
             if (ble51_boot_on) keyboard_protocol ^= (1<<7);
+            return true;
+        case KC_D:
+            ble_set_code = (pressed_mods & MOD_BIT(KC_LCTRL)) ? KC_I : KC_D;
+            return true;
+        case KC_1:
+        case KC_2:
+        case KC_3:
+        case KC_4:
+            ble_set_pair = (pressed_mods & MOD_BIT(KC_LCTRL)) != 0;
+            ble_set_code = code;
             return true;
         case KC_I:
         case KC_O:

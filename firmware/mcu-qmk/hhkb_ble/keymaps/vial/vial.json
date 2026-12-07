@@ -6,7 +6,12 @@
     {"name": "BLERST", "title": "", "shortName": "BLERST"},
     {"name": "BAT%", "title": "", "shortName": "BAT%"},
     {"name": "LkMode", "title": "", "shortName": "LkMode"},
-    {"name": "i.USB", "title": "", "shortName": "i.USB"}
+    {"name": "i.USB", "title": "", "shortName": "i.USB"},
+    {"name": "BT_SW", "title": "", "shortName": "BT_SW"},
+    {"name": "BT 1", "title": "", "shortName": "BT 1"},
+    {"name": "BT 2", "title": "", "shortName": "BT 2"},
+    {"name": "BT 3", "title": "", "shortName": "BT 3"},
+    {"name": "BT 4", "title": "", "shortName": "BT 4"}
   ], 
   "layouts": {
     "labels":[["Layout", "US", "JIS"]], 
