@@ -31,9 +31,9 @@ extern uint8_t ble_set_code;
 extern bool ble_set_pair;
 
 static uint8_t slot_default_layer_fallback(uint8_t idx) {
-    /* Slot 1 (idx 0): L0 Win, Slot 2-3 (idx 1-2): L2 Mac, Slot 4 (idx 3): L3 Custom */
-    static const uint8_t def[4] = {0, 2, 2, 3};
-    return def[idx & 3];
+    /* All slots default to Layer 0 (standard HHKB layout) */
+    (void)idx;
+    return 0;
 }
 
 uint8_t hhkb_get_slot_layer(uint8_t slot_1_to_4) {

@@ -336,10 +336,10 @@
   const USAGE = 0x61;
 
   const LAYER_NAMES = [
-    "Layer 0 · Windows",
-    "Layer 1 · Fn 공용",
-    "Layer 2 · macOS",
-    "Layer 3 · Custom"
+    "Layer 0 · HHKB 기본",
+    "Layer 1 · HHKB Fn 공용",
+    "Layer 2 · HHKB 커스텀 A",
+    "Layer 3 · HHKB 커스텀 B"
   ];
 
   // Physical HHKB Pro 2 US layout: [row, col, width_u, isMod]
@@ -446,13 +446,9 @@
       [0x44,0x45,0x01,0x52,0x4F,0x51,0x4E,0x01],
       [0x01,0x01,0x01,0x01,0xA8,0xAA,0x01,0xA9]
     ];
-    const mac = win.map(row => [...row]);
-    mac[3][5] = 0xE3; mac[3][6] = 0xE2;
-    mac[5][6] = 0xE7; mac[5][7] = 0xE6;
-
     setL(0, win);
     setL(1, fn);
-    setL(2, mac);
+    setL(2, win);
     setL(3, win);
     return L;
   }
@@ -466,7 +462,7 @@
   let activeSlot = 1;
   let btConnected = false;
   let batteryPct = 100;
-  let slotLayers = [0, 2, 2, 3]; // Slot 1=Win(L0), Slot 2-3=Mac(L2), Slot 4=Custom(L3)
+  let slotLayers = [0, 0, 0, 0]; // All slots default to Layer 0 (standard HHKB)
   let keymaps = createDefaultKeymap();
   let currentCat = Object.keys(PALETTE)[0];
 
@@ -598,7 +594,7 @@
   function renderSlots() {
     const grid = document.getElementById("slotsGrid");
     grid.innerHTML = "";
-    const labels = ["PC / Windows", "MacBook / macOS", "iPad / Tablet", "Custom Device"];
+    const labels = ["기기 1", "기기 2", "기기 3", "기기 4"];
     for (let i = 0; i < 4; i++) {
       const slotNum = i + 1;
       const card = document.createElement("div");
