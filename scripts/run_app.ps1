@@ -7,7 +7,21 @@ $url = "http://localhost:$Port/"
 Write-Host "==> Starting HHKB-YDKB-Custom Configurator at $url" -ForegroundColor Cyan
 Write-Host "    (Chrome / Edge required for WebHID support. Press Ctrl+C to stop.)" -ForegroundColor Gray
 
-Start-Process $url
+# Wait until localhost:$Port is actually listening before opening the browser
+Start-Job -ScriptBlock {
+    param($p, $u)
+    for ($i = 0; $i -lt 30; $i++) {
+        try {
+            $c = New-Object System.Net.Sockets.TcpClient
+            $c.Connect("127.0.0.1", $p)
+            $c.Close()
+            Start-Process $u
+            break
+        } catch {
+            Start-Sleep -Milliseconds 300
+        }
+    }
+} -ArgumentList $Port, $url | Out-Null
 
 $env:MSYSTEM = "MINGW64"
 $msysBash = "C:\QMK_MSYS\usr\bin\bash.exe"
