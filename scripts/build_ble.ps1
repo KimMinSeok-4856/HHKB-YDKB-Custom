@@ -35,6 +35,7 @@ $builtBin = Join-Path $stageSrc "_build\hhkb_ble_4slot.bin"
 $builtHex = Join-Path $stageSrc "_build\hhkb_ble_4slot.hex"
 $outBin   = Join-Path $distDir "hhkb_ble_4slot.bin"
 $outHex   = Join-Path $distDir "hhkb_ble_4slot.hex"
+$outDat   = Join-Path $distDir "hhkb_ble_4slot_init.dat"
 $outZip   = Join-Path $distDir "hhkb_ble_4slot_dfu.zip"
 
 Copy-Item -Force $builtBin $outBin
@@ -47,6 +48,7 @@ if ($LASTEXITCODE -ne 0) {
     throw "DFU packaging failed"
 }
 Copy-Item -Force (Join-Path $MsysRoot "tmp\hhkb_ble_4slot_dfu.zip") $outZip
+Copy-Item -Force (Join-Path $MsysRoot "tmp\hhkb_ble_4slot_init.dat") $outDat
 
 Write-Host "==> SUCCESS! Built outputs:" -ForegroundColor Green
-Get-Item $outBin, $outHex, $outZip | Select-Object Name, Length | Format-Table -AutoSize
+Get-Item $outBin, $outHex, $outDat, $outZip | Select-Object Name, Length | Format-Table -AutoSize

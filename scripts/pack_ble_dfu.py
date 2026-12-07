@@ -25,10 +25,12 @@ def pack_dfu_zip(bin_path: Path, out_zip: Path) -> None:
     fw_bytes = bin_path.read_bytes()
     crc = crc16_ccitt(fw_bytes)
 
-    # Legacy DFU v0.5 init packet (14 bytes), matching blefriend32_ydkb_0.8.2_nrftool.zip:
-    # device_type (u16=0xFFFF), device_rev (u16=0xFFFF), app_ver (u32=0xFFFFFFFF),
-    # sd_len (u16=1), sd_req[0] (u16=0xFFFE any), crc16 (u16)
+    # Legacy DFU v0.5 init packet (14 bytes for nRF Connect zip)
     init_dat = struct.pack("<HHIHHH", 0xFFFF, 0xFFFF, 0xFFFFFFFF, 1, 0xFFFE, crc)
+    # 16-byte init.dat for iOS/macOS Bluefruit LE Connect custom firmware picker
+    bluefruit_dat = struct.pack("<HHIHHHH", 0xFFFF, 0xFFFF, 0x00000000, 1, 0xFFFE, crc, 0x0000)
+    bluefruit_dat_path = out_zip.parent / (bin_path.stem + "_init.dat")
+    bluefruit_dat_path.write_bytes(bluefruit_dat)
 
     bin_name = bin_path.name
     dat_name = bin_path.with_suffix(".dat").name
