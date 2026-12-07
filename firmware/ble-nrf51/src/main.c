@@ -93,6 +93,36 @@ static bool                      m_pending_adv   = false;
 static dm_application_instance_t m_app_handle;
 static uint8_t                   m_mouse_buttons = 0;
 static char                      m_dev_name[24]  = DEVICE_NAME_DEFAULT;
+static bool                      m_kb_pending    = false;
+static uint8_t                   m_kb_pending_rpt[INPUT_REP_KB_LEN];
+
+static void try_send_kb_report(const uint8_t report[INPUT_REP_KB_LEN])
+{
+    if (m_conn_handle == BLE_CONN_HANDLE_INVALID)
+    {
+        m_kb_pending = false;
+        return;
+    }
+    uint32_t err;
+    if (m_in_boot_mode)
+    {
+        err = ble_hids_boot_kb_inp_rep_send(&m_hids, INPUT_REP_KB_LEN, (uint8_t *)report);
+    }
+    else
+    {
+        err = ble_hids_inp_rep_send(&m_hids, INPUT_REP_KB_INDEX, INPUT_REP_KB_LEN, (uint8_t *)report);
+    }
+
+    if (err == BLE_ERROR_NO_TX_BUFFERS)
+    {
+        memcpy(m_kb_pending_rpt, report, INPUT_REP_KB_LEN);
+        m_kb_pending = true;
+    }
+    else
+    {
+        m_kb_pending = false;
+    }
+}
 
 /* -------------------------------------------------------------------------- */
 /* Error / Assert Handlers                                                    */
@@ -671,8 +701,16 @@ static void on_ble_evt(ble_evt_t * p_ble_evt)
             m_pending_adv = false;
             break;
 
+        case BLE_EVT_TX_COMPLETE:
+            if (m_kb_pending)
+            {
+                try_send_kb_report(m_kb_pending_rpt);
+            }
+            break;
+
         case BLE_GAP_EVT_DISCONNECTED:
             m_conn_handle = BLE_CONN_HANDLE_INVALID;
+            m_kb_pending  = false;
             m_pending_adv = true;
             break;
 
@@ -729,15 +767,7 @@ static void ble_stack_init(void)
 
 static void cb_send_keyboard(const uint8_t report[8])
 {
-    if (m_conn_handle == BLE_CONN_HANDLE_INVALID) return;
-    if (m_in_boot_mode)
-    {
-        (void)ble_hids_boot_kb_inp_rep_send(&m_hids, INPUT_REP_KB_LEN, (uint8_t *)report);
-    }
-    else
-    {
-        (void)ble_hids_inp_rep_send(&m_hids, INPUT_REP_KB_INDEX, INPUT_REP_KB_LEN, (uint8_t *)report);
-    }
+    try_send_kb_report(report);
 }
 
 static void cb_send_mouse(int8_t x, int8_t y, int8_t v, int8_t h)
