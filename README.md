@@ -19,6 +19,8 @@ HHKB Professional 2 + YDKB BLE 컨트롤러 하드웨어를 기반으로, 순정
 
 ```text
 HHKB-YDKB-Custom/
+├── app/
+│   └── index.html             # 전용 WebHID GUI 설정 프로그램 (키매핑 + 4슬롯 레이아웃 관리)
 ├── docs/
 │   ├── architecture.md        # 하드웨어/칩셋/UART 프로토콜/부트로더 분석 문서
 │   └── multipairing-spec.md   # 2-Layer 멀티페어링 프로토콜 및 커스텀 키코드 명세
@@ -28,14 +30,24 @@ HHKB-YDKB-Custom/
 ├── scripts/
 │   ├── build_mcu.ps1          # QMK MSYS 기반 HHKB_BLE.BIN 원클릭 빌드 스크립트
 │   ├── build_ble.ps1          # nRF51822 4슬롯 커스텀 BLE 펌웨어 빌드 + DFU zip 패키징
-│   └── pack_ble_dfu.py        # nRF51822 Legacy DFU v0.5 OTA zip 패키저 (CRC16 검증 완료)
+│   ├── pack_ble_dfu.py        # nRF51822 Legacy DFU v0.5 OTA zip 패키저 (CRC16 검증 완료)
+│   └── run_app.ps1            # 전용 WebHID 설정 앱 로컬 실행 런처 (http://localhost:8765)
 ├── dist/
 │   ├── HHKB_BLE.BIN           # Phase 1: 커스텀 MCU 펌웨어 (26,624B LUFA-MS 포맷)
 │   ├── hhkb_ble_4slot.bin     # Phase 2: nRF51822 4슬롯 커스텀 BLE 바이너리 (27,232B)
 │   ├── hhkb_ble_4slot.hex     # Phase 2: nRF51822 Intel HEX (0x00018000 / SP 0x20008000)
-│   └── hhkb_ble_4slot_dfu.zip # Phase 2: nRF Connect용 OTA DFU 패키지
+│   ├── hhkb_ble_4slot_init.dat# Phase 2: iOS/macOS Bluefruit LE Connect용 16B init.dat
+│   └── hhkb_ble_4slot_dfu.zip # Phase 2: Android nRF Connect용 OTA DFU 패키지
 └── reference/                 # 순정 복구용 공식 Vial/YDKB/BLE 0.8.2 백업
 ```
+
+## 전용 WebHID GUI 설정 프로그램 실행
+
+```powershell
+.\scripts\run_app.ps1
+```
+Chrome 또는 Edge에서 `http://localhost:8765/`가 열리며, USB 미연결 상태에서도 데모 모드로 미리 키맵과 슬롯별 레이아웃을 설계하고 JSON으로 백업할 수 있습니다.
+- **슬롯별 레이아웃 자동 전환:** Slot 1~4에 서로 다른 기본 레이어(`Layer 0 Windows` / `Layer 2 macOS` / `Layer 3 Custom`, `Layer 1` 공용 Fn)를 지정해 EEPROM에 저장하면 슬롯 전환 시 키 배열도 자동으로 바뀝니다.
 
 ## Phase 1 커스텀 Vial-QMK 빌드 및 단축키
 

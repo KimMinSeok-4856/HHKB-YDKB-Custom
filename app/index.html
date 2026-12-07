@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HHKB-YDKB-Custom Configurator</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel-2: #1f242e;
+    --border: #2c3342;
+    --text: #e6eaf2;
+    --muted: #8b95a7;
+    --accent: #ff7a30;
+    --accent-2: #38bdf8;
+    --ok: #22c55e;
+    --danger: #ef4444;
+    --key-bg: #232730;
+    --key-mod: #1b1f27;
+    --key-accent: #2e221b;
+    --unit: 54px;
+    --gap: 5px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 24px;
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .brand h1 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.3px;
+  }
+  .badge {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: #252c3a;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .badge.live { background: rgba(34,197,94,0.14); color: var(--ok); border-color: rgba(34,197,94,0.35); }
+  .badge.demo { background: rgba(56,189,248,0.14); color: var(--accent-2); border-color: rgba(56,189,248,0.35); }
+  .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  button, select {
+    background: var(--panel-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 13px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.14s ease;
+  }
+  button:hover { border-color: #4b5568; background: #262c38; }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
+  button.primary:hover { filter: brightness(1.08); }
+  button.secondary { border-color: rgba(56,189,248,0.45); color: var(--accent-2); }
+  button.danger { border-color: rgba(239,68,68,0.45); color: #f87171; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  main {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+  }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
+  .hint { font-size: 12px; color: var(--muted); }
+
+  /* Slots Grid */
+  .slots-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+  }
+  .slot-card {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    transition: border-color 0.15s;
+  }
+  .slot-card.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(255,122,48,0.25);
+  }
+  .slot-top { display: flex; justify-content: space-between; align-items: center; }
+  .slot-name { font-weight: 700; font-size: 14px; }
+  .slot-pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #141820; color: var(--muted); }
+  .slot-card.active .slot-pill { background: rgba(255,122,48,0.18); color: var(--accent); }
+  .slot-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .slot-row label { font-size: 12px; color: var(--muted); }
+  .slot-row select { flex: 1; padding: 6px 8px; font-size: 12px; }
+  .slot-actions { display: flex; gap: 6px; }
+  .slot-actions button { flex: 1; padding: 6px 8px; font-size: 12px; }
+
+  /* Layer Tabs */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab {
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .tab.active {
+    background: rgba(255,122,48,0.16);
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* HHKB Visual Case */
+  .kbd-wrap {
+    overflow-x: auto;
+    padding: 10px 0 4px;
+    display: flex;
+    justify-content: center;
+  }
+  .hhkb-case {
+    background: #12141a;
+    border: 2px solid #2b3140;
+    border-radius: 14px;
+    padding: 16px;
+    box-shadow: inset 0 2px 12px rgba(0,0,0,0.65), 0 10px 28px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+    width: fit-content;
+  }
+  .kbd-row {
+    display: flex;
+    gap: var(--gap);
+    align-items: center;
+  }
+  .key-spacer { flex-shrink: 0; }
+  .key {
+    height: var(--unit);
+    background: linear-gradient(180deg, #2a2f3a 0%, #20242d 100%);
+    border: 1px solid #384050;
+    border-bottom: 3px solid #13161d;
+    border-radius: 7px;
+    color: #e8ecf4;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    transition: transform 0.06s, border-color 0.12s, box-shadow 0.12s;
+    padding: 3px;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .key:hover { border-color: #6b768c; }
+  .key.mod { background: linear-gradient(180deg, #222631 0%, #191d25 100%); color: #b9c2d3; }
+  .key.custom { border-color: rgba(56,189,248,0.45); color: var(--accent-2); }
+  .key.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255,122,48,0.45);
+    transform: translateY(-1px);
+  }
+  .key-main { font-size: 12px; font-weight: 700; line-height: 1.15; word-break: break-word; }
+  .key-sub { font-size: 9px; color: var(--muted); margin-top: 2px; }
+
+  /* Keycode Palette */
+  .palette-cats { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .palette-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+    gap: 6px;
+  }
+  .pal-btn {
+    padding: 8px 4px;
+    font-size: 11px;
+    font-weight: 600;
+    text-align: center;
+    border-radius: 7px;
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+  }
+  .pal-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .pal-btn.special { border-color: rgba(56,189,248,0.4); color: var(--accent-2); }
+
+  /* Footer tools */
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    color: var(--muted);
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #toast {
+    position: fixed;
+    bottom: 22px;
+    right: 22px;
+    background: #1d2330;
+    border: 1px solid var(--accent);
+    color: var(--text);
+    padding: 10px 16px;
+    border-radius: 10px;
+    font-size: 13px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s;
+  }
+  #toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>HHKB-YDKB-Custom</h1>
+    <span id="connBadge" class="badge demo">데모 모드 (미연결)</span>
+    <span id="hwInfo" class="badge">배터리 --% · 슬롯 1</span>
+  </div>
+  <div class="toolbar">
+    <button id="btnConnect" class="primary">USB 키보드 연결 (WebHID)</button>
+    <button id="btnExport">JSON 백업</button>
+    <button id="btnImport">JSON 불러오기</button>
+    <input id="fileImport" type="file" accept=".json" style="display:none" />
+  </div>
+</header>
+
+<main>
+  <!-- 4-Slot Multi-Pairing & Per-Slot Layout Panel -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title">
+        4슬롯 멀티페어링 &amp; 슬롯별 레이아웃 자동 전환
+      </div>
+      <div class="toolbar">
+        <button id="btnSaveSlots" class="secondary">슬롯-레이아웃 EEPROM 저장</button>
+        <button id="btnRefresh" title="키보드 상태 새로고침">상태 새로고침</button>
+      </div>
+    </div>
+    <div class="hint" style="margin-bottom:12px;">
+      각 블루투스 슬롯(1~4)으로 전환할 때 자동으로 활성화될 기본 레이아웃(Layer 0~3)을 다르게 지정할 수 있습니다. (Fn 공용 키는 Layer 1 사용 권장)
+    </div>
+    <div class="slots-grid" id="slotsGrid"></div>
+  </section>
+
+  <!-- Visual HHKB Keymap Editor -->
+  <section class="card">
+    <div class="card-head">
+      <div class="tabs" id="layerTabs"></div>
+      <div class="hint" id="selectedInfo">키를 클릭한 뒤 아래 팔레트에서 원하는 키코드를 선택하세요.</div>
+    </div>
+    <div class="kbd-wrap">
+      <div class="hhkb-case" id="hhkbCase"></div>
+    </div>
+  </section>
+
+  <!-- Keycode Palette -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title">키코드 팔레트</div>
+      <div class="palette-cats" id="paletteCats"></div>
+    </div>
+    <div class="palette-grid" id="paletteGrid"></div>
+  </section>
+
+  <!-- Firmware / Recovery Tools -->
+  <section class="card">
+    <div class="card-head">
+      <div class="card-title">펌웨어 및 복구 유틸리티</div>
+      <div class="toolbar">
+        <button id="btnResetKeymap" class="danger">키맵 공장 초기화</button>
+        <button id="btnBleDfu" class="secondary">BLE 칩 DFU(OTA) 진입</button>
+        <button id="btnMcuBoot" class="danger">MCU 부트로더 진입</button>
+      </div>
+    </div>
+    <div class="status-bar">
+      <span>프로토콜: VIA/Vial Raw HID (`0x04`/`0x05`) + Custom Slot API (`0xF0`) · VID `0x9D5B` / PID `0x19C0`</span>
+      <span>호환 펌웨어: `HHKB_BLE.BIN (VIAL_CUST)` + `hhkb_ble_4slot_dfu.zip`</span>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+(() => {
+  /* =========================================================================
+   * 1. Constants & Exact HHKB Pro 2 Matrix (matches vial.json & keymap.c)
+   * ========================================================================= */
+  const VID = 0x9D5B;
+  const PID = 0x19C0;
+  const USAGE_PAGE = 0xFF60;
+  const USAGE = 0x61;
+
+  const LAYER_NAMES = [
+    "Layer 0 · Windows",
+    "Layer 1 · Fn 공용",
+    "Layer 2 · macOS",
+    "Layer 3 · Custom"
+  ];
+
+  // Physical HHKB Pro 2 US layout: [row, col, width_u, isMod]
+  const HHKB_US_ROWS = [
+    [
+      {r:3,c:1,w:1,m:1},{r:3,c:0,w:1},{r:0,c:0,w:1},{r:1,c:0,w:1},{r:1,c:1,w:1},{r:2,c:0,w:1},{r:2,c:1,w:1},
+      {r:4,c:0,w:1},{r:4,c:1,w:1},{r:6,c:0,w:1},{r:6,c:1,w:1},{r:7,c:0,w:1},{r:7,c:1,w:1},{r:5,c:0,w:1},{r:5,c:1,w:1}
+    ],
+    [
+      {r:3,c:2,w:1.5,m:1},{r:0,c:1,w:1},{r:0,c:2,w:1},{r:1,c:3,w:1},{r:1,c:2,w:1},{r:2,c:3,w:1},{r:2,c:2,w:1},
+      {r:4,c:2,w:1},{r:4,c:3,w:1},{r:6,c:2,w:1},{r:6,c:3,w:1},{r:7,c:3,w:1},{r:7,c:2,w:1},{r:5,c:2,w:1.5,m:1}
+    ],
+    [
+      {r:3,c:3,w:1.75,m:1},{r:0,c:4,w:1},{r:0,c:3,w:1},{r:1,c:4,w:1},{r:1,c:5,w:1},{r:2,c:4,w:1},{r:2,c:5,w:1},
+      {r:4,c:5,w:1},{r:4,c:4,w:1},{r:6,c:5,w:1},{r:6,c:4,w:1},{r:7,c:4,w:1},{r:5,c:3,w:2.25,m:1}
+    ],
+    [
+      {r:3,c:4,w:2.25,m:1},{r:0,c:5,w:1},{r:0,c:6,w:1},{r:0,c:7,w:1},{r:1,c:6,w:1},{r:1,c:7,w:1},{r:2,c:6,w:1},
+      {r:4,c:6,w:1},{r:6,c:6,w:1},{r:7,c:6,w:1},{r:7,c:5,w:1},{r:5,c:5,w:1.75,m:1},{r:5,c:4,w:1,m:1}
+    ],
+    [
+      {spacer:1.5},{r:3,c:5,w:1,m:1},{r:3,c:6,w:1.5,m:1},{r:3,c:7,w:6},{r:5,c:7,w:1.5,m:1},{r:5,c:6,w:1,m:1}
+    ]
+  ];
+
+  /* Exact QMK Keycodes (verified against vial-qmk-v5 quantum_keycodes.h & via.h) */
+  const KC_LABELS = {
+    0x0000:"NO", 0x0001:"▽",
+    0x0004:"A",0x0005:"B",0x0006:"C",0x0007:"D",0x0008:"E",0x0009:"F",0x000A:"G",0x000B:"H",0x000C:"I",
+    0x000D:"J",0x000E:"K",0x000F:"L",0x0010:"M",0x0011:"N",0x0012:"O",0x0013:"P",0x0014:"Q",0x0015:"R",
+    0x0016:"S",0x0017:"T",0x0018:"U",0x0019:"V",0x001A:"W",0x001B:"X",0x001C:"Y",0x001D:"Z",
+    0x001E:"1",0x001F:"2",0x0020:"3",0x0021:"4",0x0022:"5",0x0023:"6",0x0024:"7",0x0025:"8",0x0026:"9",0x0027:"0",
+    0x0028:"Enter",0x0029:"Esc",0x002A:"Bspc",0x002B:"Tab",0x002C:"Space",
+    0x002D:"-",0x002E:"=",0x002F:"[",0x0030:"]",0x0031:"\\",0x0033:";",0x0034:"'",0x0035:"`",0x0036:",",0x0037:".",0x0038:"/",
+    0x0039:"Caps",
+    0x003A:"F1",0x003B:"F2",0x003C:"F3",0x003D:"F4",0x003E:"F5",0x003F:"F6",
+    0x0040:"F7",0x0041:"F8",0x0042:"F9",0x0043:"F10",0x0044:"F11",0x0045:"F12",
+    0x0046:"PrSc",0x0047:"ScLk",0x0048:"Pause",0x0049:"Ins",0x004A:"Home",0x004B:"PgUp",
+    0x004C:"Del",0x004D:"End",0x004E:"PgDn",0x004F:"→",0x0050:"←",0x0051:"↓",0x0052:"↑",
+    0x0054:"KP/",0x0055:"KP*",0x0056:"KP-",0x0057:"KP+",
+    0x0065:"Menu",0x0068:"F13",0x0069:"F14",0x006A:"F15",0x006B:"F16",
+    0x0090:"한/영",0x0091:"한자",
+    0x00A5:"Power",0x00A6:"Sleep",0x00A8:"Mute",0x00A9:"Vol+",0x00AA:"Vol-",0x00AB:"Next",0x00AC:"Prev",0x00AE:"Play",
+    0x00BD:"Bri+",0x00BE:"Bri-",
+    0x00E0:"LCtrl",0x00E1:"LShift",0x00E2:"LAlt",0x00E3:"LWin/Cmd",
+    0x00E4:"RCtrl",0x00E5:"RShift",0x00E6:"RAlt",0x00E7:"RWin/Cmd",
+    0x5100:"MO(0)",0x5101:"Fn(L1)",0x5102:"MO(2)",0x5103:"MO(3)",
+    0x5200:"DF(0)",0x5201:"DF(1)",0x5202:"DF(2)",0x5203:"DF(3)",
+    0x5300:"TG(0)",0x5301:"TG(1)",0x5302:"TG(2)",0x5303:"TG(3)",
+    0x5F80:"BT/USB",0x5F81:"BLERST",0x5F82:"BAT%",0x5F83:"LkMode",0x5F84:"i.USB",
+    0x5F85:"BT_SW",0x5F86:"BT 1",0x5F87:"BT 2",0x5F88:"BT 3",0x5F89:"BT 4"
+  };
+
+  const PALETTE = {
+    "블루투스 / 커스텀": [
+      0x5F86,0x5F87,0x5F88,0x5F89,0x5F85,0x5F80,0x5F82,0x5F83,0x5F81,0x5F84,
+      0x0090,0x0091,0x00E4,0x00E0,0x00E2,0x00E3,0x00E6,0x00E7
+    ],
+    "레이어": [
+      0x5101,0x5102,0x5103,0x5200,0x5202,0x5203,0x5301,0x5302,0x5303,0x0001,0x0000
+    ],
+    "기본 / 문자": [
+      0x0029,0x001E,0x001F,0x0020,0x0021,0x0022,0x0023,0x0024,0x0025,0x0026,0x0027,0x002D,0x002E,0x0031,0x0035,
+      0x002B,0x0014,0x001A,0x0008,0x0015,0x0017,0x001C,0x0018,0x000C,0x0012,0x0013,0x002F,0x0030,0x002A,
+      0x0004,0x0016,0x0007,0x0009,0x000A,0x000B,0x000D,0x000E,0x000F,0x0033,0x0034,0x0028,
+      0x001D,0x001B,0x0006,0x0019,0x0005,0x0011,0x0010,0x0036,0x0037,0x0038,0x002C
+    ],
+    "수식 / 탐색 / F키": [
+      0x00E0,0x00E1,0x00E2,0x00E3,0x00E4,0x00E5,0x00E6,0x00E7,0x0039,0x0065,
+      0x0052,0x0051,0x0050,0x004F,0x004A,0x004D,0x004B,0x004E,0x0049,0x004C,
+      0x003A,0x003B,0x003C,0x003D,0x003E,0x003F,0x0040,0x0041,0x0042,0x0043,0x0044,0x0045,
+      0x0046,0x0047,0x0048,0x0068,0x0069,0x006A,0x006B
+    ],
+    "미디어 / 전원": [
+      0x00A8,0x00A9,0x00AA,0x00AE,0x00AB,0x00AC,0x00BD,0x00BE,0x00A5,0x00A6
+    ]
+  };
+
+  /* Default firmware keymap for demo / offline mode */
+  function createDefaultKeymap() {
+    const empty = () => Array.from({length: 9}, () => Array(8).fill(0x0000));
+    const L = [empty(), empty(), empty(), empty()];
+    const setL = (l, arr) => { for (let r=0;r<9;r++) for (let c=0;c<8;c++) L[l][r][c] = arr[r][c]; };
+
+    const win = [
+      [0x1F,0x14,0x1A,0x16,0x04,0x1D,0x1B,0x06],
+      [0x20,0x21,0x15,0x08,0x07,0x09,0x19,0x05],
+      [0x22,0x23,0x1C,0x17,0x0A,0x0B,0x11,0x00],
+      [0x1E,0x29,0x2B,0xE0,0xE1,0xE2,0xE3,0x2C],
+      [0x24,0x25,0x18,0x0C,0x0E,0x0D,0x10,0x00],
+      [0x31,0x35,0x2A,0x28,0x5101,0xE5,0xE6,0xE7],
+      [0x26,0x27,0x12,0x13,0x33,0x0F,0x36,0x00],
+      [0x2D,0x2E,0x30,0x2F,0x34,0x38,0x37,0x39],
+      [0xE0,0x5101,0x5101,0x5101,0x50,0x51,0x52,0x4F]
+    ];
+    const fn = [
+      [0x3B,0x5F80,0x5F85,0xA9,0xAA,0x5F83,0x01,0x01],
+      [0x3C,0x3D,0x01,0x5F82,0xA8,0x01,0x01,0x5F81],
+      [0x3E,0x3F,0x01,0x01,0x01,0x55,0x57,0x01],
+      [0x3A,0xA5,0x39,0x01,0x01,0x01,0x01,0x01],
+      [0x40,0x41,0x5F84,0x46,0x4A,0x54,0x56,0x01],
+      [0x49,0x4C,0x01,0x01,0x01,0x01,0xE4,0x01],
+      [0x42,0x43,0x47,0x48,0x50,0x4B,0x4D,0x01],
+      [0x44,0x45,0x01,0x52,0x4F,0x51,0x4E,0x01],
+      [0x01,0x01,0x01,0x01,0xA8,0xAA,0x01,0xA9]
+    ];
+    const mac = win.map(row => [...row]);
+    mac[3][5] = 0xE3; mac[3][6] = 0xE2;
+    mac[5][6] = 0xE7; mac[5][7] = 0xE6;
+
+    setL(0, win);
+    setL(1, fn);
+    setL(2, mac);
+    setL(3, win);
+    return L;
+  }
+
+  /* =========================================================================
+   * 2. State & WebHID Transport
+   * ========================================================================= */
+  let device = null;
+  let currentLayer = 0;
+  let selectedKey = {r: 5, c: 6}; // RAlt by default
+  let activeSlot = 1;
+  let btConnected = false;
+  let batteryPct = 100;
+  let slotLayers = [0, 2, 2, 3]; // Slot 1=Win(L0), Slot 2-3=Mac(L2), Slot 4=Custom(L3)
+  let keymaps = createDefaultKeymap();
+  let currentCat = Object.keys(PALETTE)[0];
+
+  let pendingResolve = null;
+  let toastTimer = null;
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function kcLabel(code) {
+    if (KC_LABELS[code]) return KC_LABELS[code];
+    return "0x" + code.toString(16).toUpperCase().padStart(4, "0");
+  }
+
+  async function hidXfer(bytes) {
+    if (!device || !device.opened) throw new Error("Not connected");
+    const out = new Uint8Array(32);
+    out.set(bytes.slice(0, 32));
+    return new Promise(async (resolve, reject) => {
+      const timer = setTimeout(() => {
+        pendingResolve = null;
+        reject(new Error("HID timeout"));
+      }, 1200);
+      pendingResolve = (data) => {
+        clearTimeout(timer);
+        resolve(data);
+      };
+      try {
+        await device.sendReport(0, out);
+      } catch (e) {
+        clearTimeout(timer);
+        pendingResolve = null;
+        reject(e);
+      }
+    });
+  }
+
+  async function connectHid() {
+    if (!("hid" in navigator)) {
+      toast("이 브라우저는 WebHID를 지원하지 않습니다. Chrome 또는 Edge를 사용해 주세요.");
+      return;
+    }
+    try {
+      const devices = await navigator.hid.requestDevice({
+        filters: [{ vendorId: VID, productId: PID, usagePage: USAGE_PAGE, usage: USAGE }]
+      });
+      if (!devices.length) return;
+      device = devices[0];
+      if (!device.opened) await device.open();
+      device.addEventListener("inputreport", (e) => {
+        if (pendingResolve) {
+          const fn = pendingResolve;
+          pendingResolve = null;
+          fn(new Uint8Array(e.data.buffer));
+        }
+      });
+      updateConnUI();
+      toast("HHKB BLE 연결 완료! 키맵과 슬롯 정보를 불러옵니다...");
+      await syncFromKeyboard();
+    } catch (err) {
+      toast("연결 실패: " + err.message);
+    }
+  }
+
+  async function syncFromKeyboard() {
+    if (!device || !device.opened) return;
+    // 1) Read custom slot state (0xF0 0x01)
+    try {
+      const st = await hidXfer([0xF0, 0x01]);
+      if (st[0] === 0xF0) {
+        activeSlot = st[2] >= 1 && st[2] <= 4 ? st[2] : 1;
+        btConnected = st[3] === 1;
+        batteryPct = st[4];
+        slotLayers = [st[5], st[6], st[7], st[8]].map(v => (v < 4 ? v : 0));
+      }
+    } catch (_) {}
+
+    // 2) Read all 4 layers for US HHKB keys (0x04 GET_KEYCODE)
+    for (let l = 0; l < 4; l++) {
+      for (const row of HHKB_US_ROWS) {
+        for (const k of row) {
+          if (k.spacer) continue;
+          const resp = await hidXfer([0x04, l, k.r, k.c]);
+          keymaps[l][k.r][k.c] = (resp[4] << 8) | resp[5];
+        }
+      }
+    }
+    renderAll();
+    toast("키보드 실시간 동기화 완료!");
+  }
+
+  async function setKeycode(layer, r, c, code) {
+    keymaps[layer][r][c] = code;
+    renderKeyboard();
+    if (device && device.opened) {
+      try {
+        await hidXfer([0x05, layer, r, c, (code >> 8) & 0xFF, code & 0xFF]);
+        toast(`L${layer} (${r},${c}) → ${kcLabel(code)} 적용 완료`);
+      } catch (e) {
+        toast("키코드 전송 실패: " + e.message);
+      }
+    } else {
+      toast(`[데모] L${layer} (${r},${c}) → ${kcLabel(code)}`);
+    }
+  }
+
+  /* =========================================================================
+   * 3. Render UI
+   * ========================================================================= */
+  function updateConnUI() {
+    const badge = document.getElementById("connBadge");
+    const hw = document.getElementById("hwInfo");
+    if (device && device.opened) {
+      badge.textContent = "연결됨: " + (device.productName || "HHKB BLE");
+      badge.className = "badge live";
+      hw.textContent = `배터리 ${batteryPct}% · 슬롯 ${activeSlot} (${btConnected ? "BT 연결" : "대기/USB"})`;
+    } else {
+      badge.textContent = "데모 모드 (미연결)";
+      badge.className = "badge demo";
+      hw.textContent = `배터리 --% · 슬롯 ${activeSlot}`;
+    }
+  }
+
+  function renderSlots() {
+    const grid = document.getElementById("slotsGrid");
+    grid.innerHTML = "";
+    const labels = ["PC / Windows", "MacBook / macOS", "iPad / Tablet", "Custom Device"];
+    for (let i = 0; i < 4; i++) {
+      const slotNum = i + 1;
+      const card = document.createElement("div");
+      card.className = "slot-card" + (activeSlot === slotNum ? " active" : "");
+      card.innerHTML = `
+        <div class="slot-top">
+          <span class="slot-name">Slot ${slotNum} · ${labels[i]}</span>
+          <span class="slot-pill">${activeSlot === slotNum ? "활성 슬롯" : "대기"}</span>
+        </div>
+        <div class="slot-row">
+          <label>기본 레이아웃</label>
+          <select data-slot="${i}">
+            ${LAYER_NAMES.map((n, idx) => `<option value="${idx}" ${slotLayers[i] === idx ? "selected" : ""}>${n}</option>`).join("")}
+          </select>
+        </div>
+        <div class="slot-actions">
+          <button data-act="switch" data-slot="${slotNum}" class="${activeSlot === slotNum ? "primary" : ""}">전환</button>
+          <button data-act="pair" data-slot="${slotNum}" class="secondary">페어링</button>
+        </div>
+      `;
+      card.querySelector("select").addEventListener("change", (e) => {
+        slotLayers[i] = parseInt(e.target.value, 10);
+      });
+      card.querySelector('[data-act="switch"]').addEventListener("click", async () => {
+        activeSlot = slotNum;
+        currentLayer = slotLayers[i];
+        renderAll();
+        if (device && device.opened) {
+          await hidXfer([0xF0, 0x03, slotNum, 0]);
+          toast(`슬롯 ${slotNum} 전환 + ${LAYER_NAMES[slotLayers[i]]} 적용!`);
+        } else {
+          toast(`[데모] 슬롯 ${slotNum} → ${LAYER_NAMES[slotLayers[i]]} 미리보기`);
+        }
+      });
+      card.querySelector('[data-act="pair"]').addEventListener("click", async () => {
+        activeSlot = slotNum;
+        renderAll();
+        if (device && device.opened) {
+          await hidXfer([0xF0, 0x03, slotNum, 1]);
+          toast(`슬롯 ${slotNum} 기존 본딩 삭제 & 신규 페어링 모드 진입!`);
+        } else {
+          toast(`[데모] 슬롯 ${slotNum} 페어링 요청 (USB 연결 후 동작)`);
+        }
+      });
+      grid.appendChild(card);
+    }
+  }
+
+  function renderLayerTabs() {
+    const wrap = document.getElementById("layerTabs");
+    wrap.innerHTML = "";
+    LAYER_NAMES.forEach((name, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "tab" + (currentLayer === idx ? " active" : "");
+      btn.textContent = name;
+      btn.onclick = () => { currentLayer = idx; renderLayerTabs(); renderKeyboard(); };
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderKeyboard() {
+    const container = document.getElementById("hhkbCase");
+    container.innerHTML = "";
+    const unit = 54, gap = 5;
+
+    HHKB_US_ROWS.forEach((row) => {
+      const rowEl = document.createElement("div");
+      rowEl.className = "kbd-row";
+      row.forEach((k) => {
+        if (k.spacer) {
+          const sp = document.createElement("div");
+          sp.className = "key-spacer";
+          sp.style.width = (k.spacer * unit + (k.spacer - 1) * gap) + "px";
+          rowEl.appendChild(sp);
+          return;
+        }
+        const code = keymaps[currentLayer][k.r][k.c];
+        const el = document.createElement("div");
+        const isSel = selectedKey && selectedKey.r === k.r && selectedKey.c === k.c;
+        const isCustom = code >= 0x5F80 && code <= 0x5F89;
+        el.className = "key" + (k.m ? " mod" : "") + (isCustom ? " custom" : "") + (isSel ? " selected" : "");
+        el.style.width = (k.w * unit + (k.w - 1) * gap) + "px";
+        el.innerHTML = `<div class="key-main">${kcLabel(code)}</div><div class="key-sub">${k.r},${k.c}</div>`;
+        el.onclick = () => {
+          selectedKey = {r: k.r, c: k.c};
+          document.getElementById("selectedInfo").textContent =
+            `선택된 키: Layer ${currentLayer} [${k.r}, ${k.c}] (현재: ${kcLabel(code)})`;
+          renderKeyboard();
+        };
+        rowEl.appendChild(el);
+      });
+      container.appendChild(rowEl);
+    });
+  }
+
+  function renderPalette() {
+    const cats = document.getElementById("paletteCats");
+    const grid = document.getElementById("paletteGrid");
+    cats.innerHTML = "";
+    Object.keys(PALETTE).forEach((cat) => {
+      const b = document.createElement("button");
+      b.className = "tab" + (currentCat === cat ? " active" : "");
+      b.textContent = cat;
+      b.onclick = () => { currentCat = cat; renderPalette(); };
+      cats.appendChild(b);
+    });
+    grid.innerHTML = "";
+    PALETTE[currentCat].forEach((code) => {
+      const b = document.createElement("button");
+      b.className = "pal-btn" + (code >= 0x5F80 ? " special" : "");
+      b.textContent = kcLabel(code);
+      b.title = "0x" + code.toString(16).toUpperCase().padStart(4, "0");
+      b.onclick = () => {
+        if (!selectedKey) { toast("먼저 위 키보드에서 변경할 키를 클릭하세요."); return; }
+        setKeycode(currentLayer, selectedKey.r, selectedKey.c, code);
+      };
+      grid.appendChild(b);
+    });
+  }
+
+  function renderAll() {
+    updateConnUI();
+    renderSlots();
+    renderLayerTabs();
+    renderKeyboard();
+    renderPalette();
+  }
+
+  /* =========================================================================
+   * 4. Button Event Bindings
+   * ========================================================================= */
+  document.getElementById("btnConnect").onclick = connectHid;
+  document.getElementById("btnRefresh").onclick = syncFromKeyboard;
+
+  document.getElementById("btnSaveSlots").onclick = async () => {
+    if (device && device.opened) {
+      await hidXfer([0xF0, 0x02, slotLayers[0], slotLayers[1], slotLayers[2], slotLayers[3]]);
+      toast("슬롯 1~4별 기본 레이아웃을 EEPROM에 영구 저장했습니다!");
+    } else {
+      toast("[데모] 슬롯-레이아웃 매핑 저장됨 (USB 연결 후 EEPROM에 기록됩니다)");
+    }
+  };
+
+  document.getElementById("btnResetKeymap").onclick = async () => {
+    if (!confirm("키보드 키맵을 펌웨어 기본값으로 초기화할까요?")) return;
+    keymaps = createDefaultKeymap();
+    if (device && device.opened) {
+      await hidXfer([0x06]);
+      await syncFromKeyboard();
+    } else {
+      renderAll();
+    }
+    toast("키맵을 초기화했습니다.");
+  };
+
+  document.getElementById("btnBleDfu").onclick = async () => {
+    if (!device || !device.opened) { toast("먼저 USB로 키보드를 연결하세요."); return; }
+    if (!confirm("BLE 모듈(nRF51822)을 DFU OTA 복구 모드로 진입시킬까요?")) return;
+    await hidXfer([0xF0, 0x04]);
+    toast("AT+DFU 전송 완료! 폰에서 DfuTarg를 검색해 OTA 업데이트하세요.");
+  };
+
+  document.getElementById("btnMcuBoot").onclick = async () => {
+    if (!device || !device.opened) { toast("먼저 USB로 키보드를 연결하세요."); return; }
+    if (!confirm("MCU를 부트로더(HHKB_BLE 드라이브) 모드로 재부팅할까요?")) return;
+    try { await hidXfer([0xF0, 0x05]); } catch (_) {}
+    toast("부트로더 진입 요청 완료! PC에 HHKB_BLE 드라이브가 뜹니다.");
+  };
+
+  document.getElementById("btnExport").onclick = () => {
+    const payload = { version: 1, slotLayers, keymaps };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {type: "application/json"});
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "hhkb-ydkb-custom-backup.json";
+    a.click();
+    toast("설정 JSON 백업 다운로드 완료!");
+  };
+
+  const fileInput = document.getElementById("fileImport");
+  document.getElementById("btnImport").onclick = () => fileInput.click();
+  fileInput.onchange = async (e) => {
+    const f = e.target.files[0];
+    if (!f) return;
+    try {
+      const data = JSON.parse(await f.text());
+      if (Array.isArray(data.slotLayers) && data.slotLayers.length === 4) {
+        slotLayers = data.slotLayers;
+      }
+      if (Array.isArray(data.keymaps) && data.keymaps.length === 4) {
+        keymaps = data.keymaps;
+      }
+      renderAll();
+      if (device && device.opened) {
+        await hidXfer([0xF0, 0x02, ...slotLayers]);
+        for (let l = 0; l < 4; l++) {
+          for (const row of HHKB_US_ROWS) {
+            for (const k of row) {
+              if (k.spacer) continue;
+              const code = keymaps[l][k.r][k.c];
+              await hidXfer([0x05, l, k.r, k.c, (code >> 8) & 0xFF, code & 0xFF]);
+            }
+          }
+        }
+        toast("JSON 백업을 키보드 EEPROM에 전체 복원했습니다!");
+      } else {
+        toast("[데모] JSON 백업 불러오기 완료!");
+      }
+    } catch (err) {
+      toast("JSON 파일 오류: " + err.message);
+    }
+    fileInput.value = "";
+  };
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

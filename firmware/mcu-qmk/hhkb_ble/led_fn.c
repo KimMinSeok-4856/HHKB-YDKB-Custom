@@ -16,12 +16,80 @@ along with this program.  If not, see <http://www.gnu.org/licenses/>.
 */
 
 #include <avr/io.h>
+#include <avr/eeprom.h>
 #include "quantum.h"
 #include "stdint.h"
 #include "led.h"
 #include "via.h"
 #include "command.h"
 #include "ble51.h"
+
+extern uint8_t battery_percentage;
+extern bool bt_connected;
+extern uint8_t ble_active_slot;
+extern uint8_t ble_set_code;
+extern bool ble_set_pair;
+
+static uint8_t slot_default_layer_fallback(uint8_t idx) {
+    /* Slot 1 (idx 0): L0 Win, Slot 2-3 (idx 1-2): L2 Mac, Slot 4 (idx 3): L3 Custom */
+    static const uint8_t def[4] = {0, 2, 2, 3};
+    return def[idx & 3];
+}
+
+uint8_t hhkb_get_slot_layer(uint8_t slot_1_to_4) {
+    if (slot_1_to_4 < 1 || slot_1_to_4 > 4) return 0;
+    uint8_t idx = slot_1_to_4 - 1;
+    uint8_t val = eeprom_read_byte((const uint8_t *)(VIA_EEPROM_CUSTOM_CONFIG_ADDR + idx));
+    return (val < DYNAMIC_KEYMAP_LAYER_COUNT) ? val : slot_default_layer_fallback(idx);
+}
+
+void hhkb_apply_slot_layer(uint8_t slot_1_to_4) {
+    uint8_t layer = hhkb_get_slot_layer(slot_1_to_4);
+    default_layer_set(1UL << layer);
+}
+
+void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
+    (void)length;
+    if (data[0] != 0xF0) {
+        data[0] = id_unhandled;
+        return;
+    }
+    switch (data[1]) {
+        case 0x01: /* GET_STATE */
+            data[2] = ble_active_slot;
+            data[3] = bt_connected ? 1 : 0;
+            data[4] = battery_percentage;
+            for (uint8_t i = 0; i < 4; i++) {
+                data[5 + i] = hhkb_get_slot_layer(i + 1);
+            }
+            break;
+        case 0x02: /* SET_SLOT_LAYERS */
+            for (uint8_t i = 0; i < 4; i++) {
+                uint8_t lyr = data[2 + i];
+                if (lyr < DYNAMIC_KEYMAP_LAYER_COUNT) {
+                    eeprom_update_byte((uint8_t *)(VIA_EEPROM_CUSTOM_CONFIG_ADDR + i), lyr);
+                }
+            }
+            hhkb_apply_slot_layer(ble_active_slot);
+            break;
+        case 0x03: /* SWITCH_SLOT (data[2]=1..4, data[3]=pair) */
+            if (data[2] >= 1 && data[2] <= 4) {
+                ble_set_pair = (data[3] != 0);
+                ble_set_code = (uint8_t)(KC_1 + (data[2] - 1));
+            }
+            break;
+        case 0x04: /* ENTER_BLE_DFU */
+            ble51_cmd("AT+DFU\n");
+            break;
+        case 0x05: /* ENTER_MCU_BOOT */
+            *(uint16_t *)0x0800 = 0xFC2B;
+            for (;;);
+            break;
+        default:
+            data[0] = id_unhandled;
+            break;
+    }
+}
 
 void led_all_off(void) {
     DDRF  |=  (1<<PF4 |1<<PF1 | 1<<PF0);

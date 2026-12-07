@@ -84,7 +84,13 @@ uint8_t battery_percentage = 12; // default 12 for ble51_boot_off.
 #endif
 
 uint8_t ble_set_code = 0;
-static bool ble_set_pair = false;
+bool ble_set_pair = false;
+uint8_t ble_active_slot = 1;
+
+__attribute__((weak))
+void hhkb_apply_slot_layer(uint8_t slot_1_to_4) {
+    (void)slot_1_to_4;
+}
 
 uint8_t low_battery = 0;
 
@@ -302,9 +308,12 @@ void ble51_task(void)
                 display_connection_status_check_times = 1;
                 ble51_device_switch();
             } else if (ble_set_code >= KC_1 && ble_set_code <= KC_4) {
+                uint8_t slot = (uint8_t)(ble_set_code - KC_1 + 1);
+                ble_active_slot = slot;
                 bt_connected = 0;
                 display_connection_status_check_times = 1;
-                ble51_select_slot((uint8_t)(ble_set_code - KC_1 + 1), ble_set_pair);
+                ble51_select_slot(slot, ble_set_pair);
+                hhkb_apply_slot_layer(slot);
                 ble_set_pair = false;
             }
             ble_set_code = 0;
