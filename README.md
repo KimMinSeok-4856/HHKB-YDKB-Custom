@@ -1,0 +1,33 @@
+# HHKB-YDKB-Custom
+
+HHKB Professional 2 + YDKB BLE 컨트롤러 하드웨어를 기반으로, 순정 펌웨어의 한계를 넘어 **직접 커스텀 펌웨어를 개발하고 튜닝**하는 프로젝트입니다.
+
+## 프로젝트 목표
+
+1. **Phase 1 — 메인 MCU (`ATmega32U4`) 커스텀 Vial-QMK 펌웨어**
+   - `yangdigi/vial-qmk-v5` (`ava` 브랜치) 기반 `hhkb_ble` 소스 커스터마이징
+   - VIA / Vial 실시간 키매핑 지원 유지 (`Fn + RAlt = Right Ctrl` 등 개인화 키맵 내장)
+   - 공식 Vial 펌웨어에서 제외된 블루투스 기기 전환, 시스템 제어(`send_system`), LED 및 절전 로직 개선
+   - 기존 `LUFA-MS` 부트로더(`HHKB_BLE.BIN` 드래그 앤 드롭) 호환 유지로 안전한 플래싱/복구 보장
+
+2. **Phase 2 — BLE 모듈 (`nRF51822`) 커스텀 4슬롯 멀티페어링 펌웨어 *(도전 과제)***
+   - 기존 Adafruit Bluefruit LE (`blefriend32`) 펌웨어의 한계(고정 슬롯 전환 불가) 돌파
+   - Nordic nRF5 SDK (S110/S130 SoftDevice) 기반 커스텀 BLE HID + UART AT 파서 + 4슬롯 멀티페어링(Whitelist/Peer 관리) 구현
+   - Phase 1의 QMK 펌웨어와 커스텀 AT 프로토콜(`AT+BTSLOT=1~4`)로 연동
+
+## 디렉토리 구조
+
+```text
+HHKB-YDKB-Custom/
+├── docs/
+│   └── architecture.md        # 하드웨어/칩셋/UART 프로토콜/부트로더 분석 문서
+├── firmware/
+│   ├── mcu-qmk/               # ATmega32U4 커스텀 Vial-QMK 소스 (hhkb_ble + ble51)
+│   └── ble-nrf51/             # nRF51822 4슬롯 멀티페어링 커스텀 BLE 펌웨어 설계 및 소스
+└── reference/                 # 순정 복구용 공식 Vial 펌웨어 및 VIA JSON 백업
+```
+
+## 참고 리포지토리
+
+- [ydkb/ydkb.github.io](https://github.com/ydkb/ydkb.github.io) — YDKB 공식 문서, 베이스 바이너리 및 Vial 배포본
+- [yangdigi/vial-qmk-v5 (ava)](https://github.com/yangdigi/vial-qmk-v5/tree/ava/keyboards/ydkb/hhkb_ble) — YDKB 공식 Vial-QMK 오픈소스

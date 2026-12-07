@@ -1,0 +1,16 @@
+# Build outputs
+*.o
+*.d
+*.elf
+*.map
+*.lst
+*.lss
+*.sym
+*.eep
+.build/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
