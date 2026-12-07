@@ -27,10 +27,14 @@ HHKB-YDKB-Custom/
 │   └── ble-nrf51/             # nRF51822 4슬롯 커스텀 BLE 펌웨어 링커/설계
 ├── scripts/
 │   ├── build_mcu.ps1          # QMK MSYS 기반 HHKB_BLE.BIN 원클릭 빌드 스크립트
+│   ├── build_ble.ps1          # nRF51822 4슬롯 커스텀 BLE 펌웨어 빌드 + DFU zip 패키징
 │   └── pack_ble_dfu.py        # nRF51822 Legacy DFU v0.5 OTA zip 패키저 (CRC16 검증 완료)
 ├── dist/
-│   └── HHKB_BLE.BIN           # 빌드된 커스텀 MCU 펌웨어 (26,624B LUFA-MS 포맷)
-└── reference/                 # 순정 복구용 공식 Vial 펌웨어 및 VIA JSON 백업
+│   ├── HHKB_BLE.BIN           # Phase 1: 커스텀 MCU 펌웨어 (26,624B LUFA-MS 포맷)
+│   ├── hhkb_ble_4slot.bin     # Phase 2: nRF51822 4슬롯 커스텀 BLE 바이너리 (27,232B)
+│   ├── hhkb_ble_4slot.hex     # Phase 2: nRF51822 Intel HEX (0x00018000 / SP 0x20008000)
+│   └── hhkb_ble_4slot_dfu.zip # Phase 2: nRF Connect용 OTA DFU 패키지
+└── reference/                 # 순정 복구용 공식 Vial/YDKB/BLE 0.8.2 백업
 ```
 
 ## Phase 1 커스텀 Vial-QMK 빌드 및 단축키
@@ -40,6 +44,14 @@ HHKB-YDKB-Custom/
 .\scripts\build_mcu.ps1
 ```
 생성된 `dist/HHKB_BLE.BIN`을 부트로더 모드(`Esc` 누른 채 USB 연결)의 `HHKB_BLE` 드라이브에 덮어쓰기하면 즉시 적용됩니다.
+
+## Phase 2 nRF51822 4슬롯 커스텀 BLE 펌웨어 빌드
+
+### 빌드 방법 (Windows + QMK MSYS + nRF51 SDK 10.0.0)
+```powershell
+.\scripts\build_ble.ps1
+```
+생성된 `dist/hhkb_ble_4slot_dfu.zip`은 Legacy Nordic DFU v0.5 규격이며, 자세한 안전 체크리스트와 아키텍처는 [firmware/ble-nrf51/README.md](firmware/ble-nrf51/README.md)를 참고하세요.
 
 ### 추가된 멀티페어링 및 커스텀 기능
 - **`Fn + RAlt` = `Right Ctrl`** 기본 키맵 내장 (Vial/VIA로 언제든 실시간 변경 가능)

@@ -67,9 +67,11 @@
 - **안전성:** 부트로더 영역(6KB)을 건드리지 않으므로, 문제 시 `reference/ydkb_hhkb_ble_vial.zip`의 순정 `.bin`으로 즉시 복구 가능
 
 ### nRF51822 (BLE 모듈)
-- **칩셋/메모리 맵 (실제 `blefriend32_ydkb_0.8.2.zip` HEX 검증 완료):**
+- **칩셋/메모리 맵 & 핀맵 (실제 `ydkb_nrf51_0.8.2t.bin` 디스어셈블리 검증 완료):**
   - 칩셋: `nRF51822 xxAC` (Flash `256KB`, RAM `32KB`, 초기 SP `0x20008000`)
-  - SoftDevice: `S110 v8.0.0` (Application 시작 주소: **`0x00018000`**)
+  - SoftDevice: `S110 v8.0.0` (Application 시작 주소: **`0x00018000`**, LFCLK enum = **`9`** / `NRF_CLOCK_LFCLKSRC_RC_250_PPM_250MS_CALIBRATION`)
   - 부트로더: Legacy Nordic DFU v0.5 (**암호화 서명 잠금 없음**, 14바이트 `.dat` + CRC16 검증만 사용)
+  - **UART0 핀맵 (`0x1CC68` 실측):** `RX=P0.11`, `TX=P0.09`, `RTS=P0.08`, `CTS=P0.10`
+  - **배터리 ADC:** `AT+HWADC=6` (`AIN6` = `P0.05`)
 - **OTA 방식:** Bluefruit LE Connect (iOS/macOS) 또는 nRF Connect (Android)로 DFU 패키지(`.hex` + `.dat` / `.zip`) 무선 업데이트
 - **주의:** 커스텀 BLE 펌웨어 실험 전 반드시 SWD 복구용 디버거(ST-Link V2 또는 J-Link) 확보 필요
