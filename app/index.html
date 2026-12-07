@@ -16,9 +16,6 @@
     --accent-2: #38bdf8;
     --ok: #22c55e;
     --danger: #ef4444;
-    --key-bg: #232730;
-    --key-mod: #1b1f27;
-    --key-accent: #2e221b;
     --unit: 54px;
     --gap: 5px;
   }
@@ -40,26 +37,19 @@
     gap: 12px;
     flex-wrap: wrap;
   }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .brand h1 {
-    margin: 0;
-    font-size: 18px;
-    letter-spacing: 0.3px;
-  }
+  .brand { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .brand h1 { margin: 0; font-size: 18px; letter-spacing: 0.3px; }
   .badge {
     font-size: 11px;
-    padding: 3px 8px;
+    padding: 3px 9px;
     border-radius: 999px;
     background: #252c3a;
     color: var(--muted);
     border: 1px solid var(--border);
   }
-  .badge.live { background: rgba(34,197,94,0.14); color: var(--ok); border-color: rgba(34,197,94,0.35); }
-  .badge.demo { background: rgba(56,189,248,0.14); color: var(--accent-2); border-color: rgba(56,189,248,0.35); }
+  .badge.live-ble { background: rgba(56,189,248,0.16); color: var(--accent-2); border-color: rgba(56,189,248,0.45); font-weight: 700; }
+  .badge.live-usb { background: rgba(34,197,94,0.14); color: var(--ok); border-color: rgba(34,197,94,0.35); font-weight: 700; }
+  .badge.demo { background: rgba(255,122,48,0.14); color: var(--accent); border-color: rgba(255,122,48,0.35); }
   .toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
   button, select {
     background: var(--panel-2);
@@ -73,18 +63,20 @@
   }
   button:hover { border-color: #4b5568; background: #262c38; }
   button.primary { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
-  button.primary:hover { filter: brightness(1.08); }
+  button.ble-btn { background: var(--accent-2); border-color: var(--accent-2); color: #09131c; font-weight: 700; }
+  button.primary:hover, button.ble-btn:hover { filter: brightness(1.08); }
   button.secondary { border-color: rgba(56,189,248,0.45); color: var(--accent-2); }
   button.danger { border-color: rgba(239,68,68,0.45); color: #f87171; }
-  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.mini { padding: 5px 10px; font-size: 12px; }
+  button.mini.active { background: var(--accent); border-color: var(--accent); color: #111; font-weight: 700; }
 
   main {
     max-width: 1140px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 18px 20px;
     display: flex;
     flex-direction: column;
-    gap: 18px;
+    gap: 16px;
   }
   .card {
     background: var(--panel);
@@ -103,35 +95,50 @@
   .card-title { font-size: 15px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
   .hint { font-size: 12px; color: var(--muted); }
 
-  /* Slots Grid */
-  .slots-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  /* Active Slot Focus Bar (Single-Slot Minimal UI) */
+  .active-slot-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .slot-hero {
+    display: flex;
+    align-items: center;
     gap: 12px;
   }
-  .slot-card {
-    background: var(--panel-2);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 12px;
+  .slot-num-box {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, rgba(255,122,48,0.24), rgba(56,189,248,0.22));
+    border: 1px solid var(--accent);
     display: flex;
-    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 800;
+    color: var(--accent);
+  }
+  .slot-meta-title { font-size: 15px; font-weight: 700; }
+  .slot-meta-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .slot-controls {
+    display: flex;
+    align-items: center;
     gap: 10px;
-    transition: border-color 0.15s;
+    flex-wrap: wrap;
   }
-  .slot-card.active {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 1px rgba(255,122,48,0.25);
+  .slot-switch-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    background: #12151c;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 4px;
   }
-  .slot-top { display: flex; justify-content: space-between; align-items: center; }
-  .slot-name { font-weight: 700; font-size: 14px; }
-  .slot-pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #141820; color: var(--muted); }
-  .slot-card.active .slot-pill { background: rgba(255,122,48,0.18); color: var(--accent); }
-  .slot-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-  .slot-row label { font-size: 12px; color: var(--muted); }
-  .slot-row select { flex: 1; padding: 6px 8px; font-size: 12px; }
-  .slot-actions { display: flex; gap: 6px; }
-  .slot-actions button { flex: 1; padding: 6px 8px; font-size: 12px; }
+  .slot-switch-label { font-size: 11px; color: var(--muted); padding: 0 6px; }
 
   /* Layer Tabs */
   .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -152,12 +159,7 @@
   }
 
   /* HHKB Visual Case */
-  .kbd-wrap {
-    overflow-x: auto;
-    padding: 10px 0 4px;
-    display: flex;
-    justify-content: center;
-  }
+  .kbd-wrap { overflow-x: auto; padding: 10px 0 4px; display: flex; justify-content: center; }
   .hhkb-case {
     background: #12141a;
     border: 2px solid #2b3140;
@@ -169,11 +171,7 @@
     gap: var(--gap);
     width: fit-content;
   }
-  .kbd-row {
-    display: flex;
-    gap: var(--gap);
-    align-items: center;
-  }
+  .kbd-row { display: flex; gap: var(--gap); align-items: center; }
   .key-spacer { flex-shrink: 0; }
   .key {
     height: var(--unit);
@@ -188,7 +186,6 @@
     justify-content: center;
     cursor: pointer;
     user-select: none;
-    position: relative;
     transition: transform 0.06s, border-color 0.12s, box-shadow 0.12s;
     padding: 3px;
     text-align: center;
@@ -206,7 +203,7 @@
   .key-sub { font-size: 9px; color: var(--muted); margin-top: 2px; }
 
   /* Keycode Palette */
-  .palette-cats { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .palette-cats { display: flex; gap: 6px; flex-wrap: wrap; }
   .palette-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
@@ -224,7 +221,6 @@
   .pal-btn:hover { border-color: var(--accent); color: var(--accent); }
   .pal-btn.special { border-color: rgba(56,189,248,0.4); color: var(--accent-2); }
 
-  /* Footer tools */
   .status-bar {
     display: flex;
     justify-content: space-between;
@@ -257,11 +253,12 @@
 <header>
   <div class="brand">
     <h1>HHKB-YDKB-Custom</h1>
-    <span id="connBadge" class="badge demo">데모 모드 (미연결)</span>
-    <span id="hwInfo" class="badge">배터리 --% · 슬롯 1</span>
+    <span id="connBadge" class="badge demo">데모 모드</span>
+    <span id="hwInfo" class="badge">배터리 --%</span>
   </div>
   <div class="toolbar">
-    <button id="btnConnect" class="primary">USB 키보드 연결 (WebHID)</button>
+    <button id="btnConnectBle" class="ble-btn">블루투스 무선 연결 (WebBLE)</button>
+    <button id="btnConnectUsb" class="primary">USB 유선 연결 (WebHID)</button>
     <button id="btnExport">JSON 백업</button>
     <button id="btnImport">JSON 불러오기</button>
     <input id="fileImport" type="file" accept=".json" style="display:none" />
@@ -269,21 +266,28 @@
 </header>
 
 <main>
-  <!-- 4-Slot Multi-Pairing & Per-Slot Layout Panel -->
+  <!-- Single Active Slot Focus Panel -->
   <section class="card">
-    <div class="card-head">
-      <div class="card-title">
-        4슬롯 멀티페어링 &amp; 슬롯별 레이아웃 자동 전환
+    <div class="active-slot-bar">
+      <div class="slot-hero">
+        <div class="slot-num-box" id="activeSlotBox">1</div>
+        <div>
+          <div class="slot-meta-title" id="activeSlotTitle">현재 연결 BLE: Slot 1</div>
+          <div class="slot-meta-sub" id="activeSlotSub">할당된 기본 레이아웃: Layer 0 · HHKB 기본</div>
+        </div>
       </div>
-      <div class="toolbar">
-        <button id="btnSaveSlots" class="secondary">슬롯-레이아웃 EEPROM 저장</button>
-        <button id="btnRefresh" title="키보드 상태 새로고침">상태 새로고침</button>
+
+      <div class="slot-controls">
+        <label class="hint" for="activeSlotLayerSelect">이 슬롯 기본 레이아웃</label>
+        <select id="activeSlotLayerSelect"></select>
+        <button id="btnSaveSlotLayer" class="secondary">EEPROM 저장</button>
+        <div class="slot-switch-group" id="slotSwitcher">
+          <span class="slot-switch-label">슬롯 이동</span>
+        </div>
+        <button id="btnPairCurrent" class="mini secondary" title="현재 슬롯 본딩 초기화 후 신규 페어링">현재 슬롯 재페어링</button>
+        <button id="btnRefresh" class="mini" title="키보드 상태 새로고침">새로고침</button>
       </div>
     </div>
-    <div class="hint" style="margin-bottom:12px;">
-      각 블루투스 슬롯(1~4)으로 전환할 때 자동으로 활성화될 기본 레이아웃(Layer 0~3)을 다르게 지정할 수 있습니다. (Fn 공용 키는 Layer 1 사용 권장)
-    </div>
-    <div class="slots-grid" id="slotsGrid"></div>
   </section>
 
   <!-- Visual HHKB Keymap Editor -->
@@ -317,7 +321,7 @@
       </div>
     </div>
     <div class="status-bar">
-      <span>프로토콜: VIA/Vial Raw HID (`0x04`/`0x05`) + Custom Slot API (`0xF0`) · VID `0x9D5B` / PID `0x19C0`</span>
+      <span>무선 편집: Web Bluetooth (NUS GATT `6E400001-...`) · 유선 편집: WebHID (`0x9D5B:0x19C0`)</span>
       <span>호환 펌웨어: `HHKB_BLE.BIN (VIAL_CUST)` + `hhkb_ble_4slot_dfu.zip`</span>
     </div>
   </section>
@@ -335,6 +339,10 @@
   const USAGE_PAGE = 0xFF60;
   const USAGE = 0x61;
 
+  const NUS_SERVICE_UUID = "6e400001-b5a3-f393-e0a9-e50e24dcca9e";
+  const NUS_RX_CHAR_UUID = "6e400002-b5a3-f393-e0a9-e50e24dcca9e";
+  const NUS_TX_CHAR_UUID = "6e400003-b5a3-f393-e0a9-e50e24dcca9e";
+
   const LAYER_NAMES = [
     "Layer 0 · HHKB 기본",
     "Layer 1 · HHKB Fn 공용",
@@ -342,7 +350,6 @@
     "Layer 3 · HHKB 커스텀 B"
   ];
 
-  // Physical HHKB Pro 2 US layout: [row, col, width_u, isMod]
   const HHKB_US_ROWS = [
     [
       {r:3,c:1,w:1,m:1},{r:3,c:0,w:1},{r:0,c:0,w:1},{r:1,c:0,w:1},{r:1,c:1,w:1},{r:2,c:0,w:1},{r:2,c:1,w:1},
@@ -365,7 +372,6 @@
     ]
   ];
 
-  /* Exact QMK Keycodes (verified against vial-qmk-v5 quantum_keycodes.h & via.h) */
   const KC_LABELS = {
     0x0000:"NO", 0x0001:"▽",
     0x0004:"A",0x0005:"B",0x0006:"C",0x0007:"D",0x0008:"E",0x0009:"F",0x000A:"G",0x000B:"H",0x000C:"I",
@@ -418,13 +424,12 @@
     ]
   };
 
-  /* Default firmware keymap for demo / offline mode */
   function createDefaultKeymap() {
     const empty = () => Array.from({length: 9}, () => Array(8).fill(0x0000));
     const L = [empty(), empty(), empty(), empty()];
     const setL = (l, arr) => { for (let r=0;r<9;r++) for (let c=0;c<8;c++) L[l][r][c] = arr[r][c]; };
 
-    const win = [
+    const hhkb = [
       [0x1F,0x14,0x1A,0x16,0x04,0x1D,0x1B,0x06],
       [0x20,0x21,0x15,0x08,0x07,0x09,0x19,0x05],
       [0x22,0x23,0x1C,0x17,0x0A,0x0B,0x11,0x00],
@@ -446,23 +451,30 @@
       [0x44,0x45,0x01,0x52,0x4F,0x51,0x4E,0x01],
       [0x01,0x01,0x01,0x01,0xA8,0xAA,0x01,0xA9]
     ];
-    setL(0, win);
+
+    setL(0, hhkb);
     setL(1, fn);
-    setL(2, win);
-    setL(3, win);
+    setL(2, hhkb);
+    setL(3, hhkb);
     return L;
   }
 
   /* =========================================================================
-   * 2. State & WebHID Transport
+   * 2. Unified Transport Layer (Web Bluetooth + WebHID)
    * ========================================================================= */
-  let device = null;
+  let connMode = "demo"; // "demo" | "usb" | "ble"
+  let hidDevice = null;
+  let bleDevice = null;
+  let bleRxChar = null;
+  let bleTxChar = null;
+
   let currentLayer = 0;
-  let selectedKey = {r: 5, c: 6}; // RAlt by default
+  let loadedLayers = new Set();
+  let selectedKey = {r: 5, c: 6};
   let activeSlot = 1;
   let btConnected = false;
   let batteryPct = 100;
-  let slotLayers = [0, 0, 0, 0]; // All slots default to Layer 0 (standard HHKB)
+  let slotLayers = [0, 0, 0, 0];
   let keymaps = createDefaultKeymap();
   let currentCat = Object.keys(PALETTE)[0];
 
@@ -482,21 +494,35 @@
     return "0x" + code.toString(16).toUpperCase().padStart(4, "0");
   }
 
-  async function hidXfer(bytes) {
-    if (!device || !device.opened) throw new Error("Not connected");
-    const out = new Uint8Array(32);
-    out.set(bytes.slice(0, 32));
+  function isConnected() {
+    return (connMode === "usb" && hidDevice && hidDevice.opened) ||
+           (connMode === "ble" && bleDevice && bleDevice.gatt.connected && bleRxChar);
+  }
+
+  async function xfer(bytes) {
+    if (!isConnected()) throw new Error("Not connected");
     return new Promise(async (resolve, reject) => {
       const timer = setTimeout(() => {
         pendingResolve = null;
-        reject(new Error("HID timeout"));
-      }, 1200);
+        reject(new Error("응답 시간 초과"));
+      }, 1800);
       pendingResolve = (data) => {
         clearTimeout(timer);
         resolve(data);
       };
       try {
-        await device.sendReport(0, out);
+        if (connMode === "usb") {
+          const out = new Uint8Array(32);
+          out.set(bytes.slice(0, 32));
+          await hidDevice.sendReport(0, out);
+        } else {
+          const out = new Uint8Array(bytes.slice(0, 16));
+          if (bleRxChar.writeValueWithoutResponse) {
+            await bleRxChar.writeValueWithoutResponse(out);
+          } else {
+            await bleRxChar.writeValue(out);
+          }
+        }
       } catch (e) {
         clearTimeout(timer);
         pendingResolve = null;
@@ -505,9 +531,9 @@
     });
   }
 
-  async function connectHid() {
+  async function connectUsb() {
     if (!("hid" in navigator)) {
-      toast("이 브라우저는 WebHID를 지원하지 않습니다. Chrome 또는 Edge를 사용해 주세요.");
+      toast("Chrome 또는 Edge 브라우저를 사용해 주세요 (WebHID 미지원).");
       return;
     }
     try {
@@ -515,57 +541,101 @@
         filters: [{ vendorId: VID, productId: PID, usagePage: USAGE_PAGE, usage: USAGE }]
       });
       if (!devices.length) return;
-      device = devices[0];
-      if (!device.opened) await device.open();
-      device.addEventListener("inputreport", (e) => {
+      hidDevice = devices[0];
+      if (!hidDevice.opened) await hidDevice.open();
+      hidDevice.addEventListener("inputreport", (e) => {
         if (pendingResolve) {
           const fn = pendingResolve;
           pendingResolve = null;
           fn(new Uint8Array(e.data.buffer));
         }
       });
+      connMode = "usb";
+      loadedLayers.clear();
       updateConnUI();
-      toast("HHKB BLE 연결 완료! 키맵과 슬롯 정보를 불러옵니다...");
-      await syncFromKeyboard();
+      toast("USB 유선 연결 완료! 현재 상태를 불러옵니다...");
+      await syncStateAndLayer(currentLayer);
     } catch (err) {
-      toast("연결 실패: " + err.message);
+      toast("USB 연결 실패: " + err.message);
     }
   }
 
-  async function syncFromKeyboard() {
-    if (!device || !device.opened) return;
-    // 1) Read custom slot state (0xF0 0x01)
+  async function connectBle() {
+    if (!("bluetooth" in navigator)) {
+      toast("Chrome 또는 Edge 브라우저를 사용해 주세요 (Web Bluetooth 미지원).");
+      return;
+    }
     try {
-      const st = await hidXfer([0xF0, 0x01]);
+      bleDevice = await navigator.bluetooth.requestDevice({
+        filters: [{ namePrefix: "HHKB" }, { services: [NUS_SERVICE_UUID] }],
+        optionalServices: [NUS_SERVICE_UUID]
+      });
+      bleDevice.addEventListener("gattserverdisconnected", () => {
+        if (connMode === "ble") {
+          connMode = "demo";
+          updateConnUI();
+          toast("블루투스 연결이 해제되었습니다.");
+        }
+      });
+      const server = await bleDevice.gatt.connect();
+      const service = await server.getPrimaryService(NUS_SERVICE_UUID);
+      bleRxChar = await service.getCharacteristic(NUS_RX_CHAR_UUID);
+      bleTxChar = await service.getCharacteristic(NUS_TX_CHAR_UUID);
+      await bleTxChar.startNotifications();
+      bleTxChar.addEventListener("characteristicvaluechanged", (e) => {
+        if (pendingResolve) {
+          const fn = pendingResolve;
+          pendingResolve = null;
+          fn(new Uint8Array(e.target.value.buffer));
+        }
+      });
+      connMode = "ble";
+      loadedLayers.clear();
+      updateConnUI();
+      toast("블루투스 무선 연결 완료! 현재 슬롯과 키맵을 불러옵니다...");
+      await syncStateAndLayer(currentLayer);
+    } catch (err) {
+      toast("블루투스 연결 실패: " + err.message);
+    }
+  }
+
+  async function syncLayer(layerIdx) {
+    if (!isConnected()) return;
+    for (const row of HHKB_US_ROWS) {
+      for (const k of row) {
+        if (k.spacer) continue;
+        const resp = await xfer([0x04, layerIdx, k.r, k.c]);
+        keymaps[layerIdx][k.r][k.c] = (resp[4] << 8) | resp[5];
+      }
+    }
+    loadedLayers.add(layerIdx);
+  }
+
+  async function syncStateAndLayer(layerToLoad) {
+    if (!isConnected()) return;
+    try {
+      const st = await xfer([0xF0, 0x01]);
       if (st[0] === 0xF0) {
-        activeSlot = st[2] >= 1 && st[2] <= 4 ? st[2] : 1;
+        activeSlot = (st[2] >= 1 && st[2] <= 4) ? st[2] : 1;
         btConnected = st[3] === 1;
         batteryPct = st[4];
         slotLayers = [st[5], st[6], st[7], st[8]].map(v => (v < 4 ? v : 0));
+        currentLayer = slotLayers[activeSlot - 1];
       }
     } catch (_) {}
 
-    // 2) Read all 4 layers for US HHKB keys (0x04 GET_KEYCODE)
-    for (let l = 0; l < 4; l++) {
-      for (const row of HHKB_US_ROWS) {
-        for (const k of row) {
-          if (k.spacer) continue;
-          const resp = await hidXfer([0x04, l, k.r, k.c]);
-          keymaps[l][k.r][k.c] = (resp[4] << 8) | resp[5];
-        }
-      }
-    }
+    await syncLayer(currentLayer);
     renderAll();
-    toast("키보드 실시간 동기화 완료!");
+    toast(`${connMode === "ble" ? "무선 BLE" : "유선 USB"} 동기화 완료 (Slot ${activeSlot})`);
   }
 
   async function setKeycode(layer, r, c, code) {
     keymaps[layer][r][c] = code;
     renderKeyboard();
-    if (device && device.opened) {
+    if (isConnected()) {
       try {
-        await hidXfer([0x05, layer, r, c, (code >> 8) & 0xFF, code & 0xFF]);
-        toast(`L${layer} (${r},${c}) → ${kcLabel(code)} 적용 완료`);
+        await xfer([0x05, layer, r, c, (code >> 8) & 0xFF, code & 0xFF]);
+        toast(`[${connMode === "ble" ? "무선" : "유선"}] L${layer} (${r},${c}) → ${kcLabel(code)} 저장됨`);
       } catch (e) {
         toast("키코드 전송 실패: " + e.message);
       }
@@ -575,71 +645,66 @@
   }
 
   /* =========================================================================
-   * 3. Render UI
+   * 3. Render UI (Single Active Slot Focus)
    * ========================================================================= */
   function updateConnUI() {
     const badge = document.getElementById("connBadge");
     const hw = document.getElementById("hwInfo");
-    if (device && device.opened) {
-      badge.textContent = "연결됨: " + (device.productName || "HHKB BLE");
-      badge.className = "badge live";
-      hw.textContent = `배터리 ${batteryPct}% · 슬롯 ${activeSlot} (${btConnected ? "BT 연결" : "대기/USB"})`;
+    if (connMode === "ble" && isConnected()) {
+      badge.textContent = `무선 연결됨 (BLE · Slot ${activeSlot})`;
+      badge.className = "badge live-ble";
+      hw.textContent = `배터리 ${batteryPct}%`;
+    } else if (connMode === "usb" && isConnected()) {
+      badge.textContent = `유선 연결됨 (USB · Slot ${activeSlot})`;
+      badge.className = "badge live-usb";
+      hw.textContent = `배터리 ${batteryPct}% · ${btConnected ? "BT 활성" : "USB"}`;
     } else {
       badge.textContent = "데모 모드 (미연결)";
       badge.className = "badge demo";
-      hw.textContent = `배터리 --% · 슬롯 ${activeSlot}`;
+      hw.textContent = "배터리 --%";
     }
   }
 
-  function renderSlots() {
-    const grid = document.getElementById("slotsGrid");
-    grid.innerHTML = "";
-    const labels = ["기기 1", "기기 2", "기기 3", "기기 4"];
-    for (let i = 0; i < 4; i++) {
-      const slotNum = i + 1;
-      const card = document.createElement("div");
-      card.className = "slot-card" + (activeSlot === slotNum ? " active" : "");
-      card.innerHTML = `
-        <div class="slot-top">
-          <span class="slot-name">Slot ${slotNum} · ${labels[i]}</span>
-          <span class="slot-pill">${activeSlot === slotNum ? "활성 슬롯" : "대기"}</span>
-        </div>
-        <div class="slot-row">
-          <label>기본 레이아웃</label>
-          <select data-slot="${i}">
-            ${LAYER_NAMES.map((n, idx) => `<option value="${idx}" ${slotLayers[i] === idx ? "selected" : ""}>${n}</option>`).join("")}
-          </select>
-        </div>
-        <div class="slot-actions">
-          <button data-act="switch" data-slot="${slotNum}" class="${activeSlot === slotNum ? "primary" : ""}">전환</button>
-          <button data-act="pair" data-slot="${slotNum}" class="secondary">페어링</button>
-        </div>
-      `;
-      card.querySelector("select").addEventListener("change", (e) => {
-        slotLayers[i] = parseInt(e.target.value, 10);
-      });
-      card.querySelector('[data-act="switch"]').addEventListener("click", async () => {
-        activeSlot = slotNum;
-        currentLayer = slotLayers[i];
+  function renderActiveSlotBar() {
+    const idx = activeSlot - 1;
+    const assignedLayer = slotLayers[idx];
+
+    document.getElementById("activeSlotBox").textContent = String(activeSlot);
+    document.getElementById("activeSlotTitle").textContent =
+      `현재 연결 BLE: Slot ${activeSlot}`;
+    document.getElementById("activeSlotSub").textContent =
+      `이 슬롯에 적용된 기본 레이아웃: ${LAYER_NAMES[assignedLayer]}`;
+
+    const sel = document.getElementById("activeSlotLayerSelect");
+    sel.innerHTML = LAYER_NAMES.map((n, i) =>
+      `<option value="${i}" ${assignedLayer === i ? "selected" : ""}>${n}</option>`
+    ).join("");
+    sel.onchange = (e) => {
+      slotLayers[idx] = parseInt(e.target.value, 10);
+      currentLayer = slotLayers[idx];
+      renderActiveSlotBar();
+      renderLayerTabs();
+      renderKeyboard();
+    };
+
+    const sw = document.getElementById("slotSwitcher");
+    sw.innerHTML = `<span class="slot-switch-label">슬롯 이동</span>`;
+    for (let s = 1; s <= 4; s++) {
+      const b = document.createElement("button");
+      b.className = "mini" + (s === activeSlot ? " active" : "");
+      b.textContent = String(s);
+      b.onclick = async () => {
+        activeSlot = s;
+        currentLayer = slotLayers[s - 1];
         renderAll();
-        if (device && device.opened) {
-          await hidXfer([0xF0, 0x03, slotNum, 0]);
-          toast(`슬롯 ${slotNum} 전환 + ${LAYER_NAMES[slotLayers[i]]} 적용!`);
+        if (isConnected()) {
+          try { await xfer([0xF0, 0x03, s, 0]); } catch (_) {}
+          toast(`Slot ${s} 전환 요청 완료 (${LAYER_NAMES[currentLayer]})`);
         } else {
-          toast(`[데모] 슬롯 ${slotNum} → ${LAYER_NAMES[slotLayers[i]]} 미리보기`);
+          toast(`[데모] Slot ${s} 미리보기 (${LAYER_NAMES[currentLayer]})`);
         }
-      });
-      card.querySelector('[data-act="pair"]').addEventListener("click", async () => {
-        activeSlot = slotNum;
-        renderAll();
-        if (device && device.opened) {
-          await hidXfer([0xF0, 0x03, slotNum, 1]);
-          toast(`슬롯 ${slotNum} 기존 본딩 삭제 & 신규 페어링 모드 진입!`);
-        } else {
-          toast(`[데모] 슬롯 ${slotNum} 페어링 요청 (USB 연결 후 동작)`);
-        }
-      });
-      grid.appendChild(card);
+      };
+      sw.appendChild(b);
     }
   }
 
@@ -650,7 +715,15 @@
       const btn = document.createElement("button");
       btn.className = "tab" + (currentLayer === idx ? " active" : "");
       btn.textContent = name;
-      btn.onclick = () => { currentLayer = idx; renderLayerTabs(); renderKeyboard(); };
+      btn.onclick = async () => {
+        currentLayer = idx;
+        renderLayerTabs();
+        if (isConnected() && !loadedLayers.has(idx)) {
+          toast(`${name} 불러오는 중...`);
+          try { await syncLayer(idx); } catch (_) {}
+        }
+        renderKeyboard();
+      };
       wrap.appendChild(btn);
     });
   }
@@ -717,51 +790,59 @@
 
   function renderAll() {
     updateConnUI();
-    renderSlots();
+    renderActiveSlotBar();
     renderLayerTabs();
     renderKeyboard();
     renderPalette();
   }
 
   /* =========================================================================
-   * 4. Button Event Bindings
+   * 4. Event Bindings
    * ========================================================================= */
-  document.getElementById("btnConnect").onclick = connectHid;
-  document.getElementById("btnRefresh").onclick = syncFromKeyboard;
+  document.getElementById("btnConnectBle").onclick = connectBle;
+  document.getElementById("btnConnectUsb").onclick = connectUsb;
+  document.getElementById("btnRefresh").onclick = () => syncStateAndLayer(currentLayer);
 
-  document.getElementById("btnSaveSlots").onclick = async () => {
-    if (device && device.opened) {
-      await hidXfer([0xF0, 0x02, slotLayers[0], slotLayers[1], slotLayers[2], slotLayers[3]]);
-      toast("슬롯 1~4별 기본 레이아웃을 EEPROM에 영구 저장했습니다!");
+  document.getElementById("btnSaveSlotLayer").onclick = async () => {
+    if (isConnected()) {
+      await xfer([0xF0, 0x02, slotLayers[0], slotLayers[1], slotLayers[2], slotLayers[3]]);
+      toast(`Slot ${activeSlot} 기본 레이아웃(${LAYER_NAMES[slotLayers[activeSlot - 1]]}) EEPROM 저장 완료!`);
     } else {
-      toast("[데모] 슬롯-레이아웃 매핑 저장됨 (USB 연결 후 EEPROM에 기록됩니다)");
+      toast(`[데모] Slot ${activeSlot} 기본 레이아웃 설정됨 (연결 후 EEPROM에 저장됩니다)`);
     }
+  };
+
+  document.getElementById("btnPairCurrent").onclick = async () => {
+    if (!isConnected()) { toast("먼저 블루투스 또는 USB로 연결하세요."); return; }
+    if (!confirm(`Slot ${activeSlot}의 기존 페어링을 지우고 새 기기 페어링 모드로 진입할까요?`)) return;
+    try { await xfer([0xF0, 0x03, activeSlot, 1]); } catch (_) {}
+    toast(`Slot ${activeSlot} 신규 페어링 모드 진입!`);
   };
 
   document.getElementById("btnResetKeymap").onclick = async () => {
     if (!confirm("키보드 키맵을 펌웨어 기본값으로 초기화할까요?")) return;
     keymaps = createDefaultKeymap();
-    if (device && device.opened) {
-      await hidXfer([0x06]);
-      await syncFromKeyboard();
-    } else {
-      renderAll();
+    if (isConnected()) {
+      await xfer([0x06]);
+      loadedLayers.clear();
+      await syncLayer(currentLayer);
     }
+    renderAll();
     toast("키맵을 초기화했습니다.");
   };
 
   document.getElementById("btnBleDfu").onclick = async () => {
-    if (!device || !device.opened) { toast("먼저 USB로 키보드를 연결하세요."); return; }
+    if (!isConnected()) { toast("먼저 연결하세요."); return; }
     if (!confirm("BLE 모듈(nRF51822)을 DFU OTA 복구 모드로 진입시킬까요?")) return;
-    await hidXfer([0xF0, 0x04]);
+    try { await xfer([0xF0, 0x04]); } catch (_) {}
     toast("AT+DFU 전송 완료! 폰에서 DfuTarg를 검색해 OTA 업데이트하세요.");
   };
 
   document.getElementById("btnMcuBoot").onclick = async () => {
-    if (!device || !device.opened) { toast("먼저 USB로 키보드를 연결하세요."); return; }
+    if (!isConnected()) { toast("먼저 연결하세요."); return; }
     if (!confirm("MCU를 부트로더(HHKB_BLE 드라이브) 모드로 재부팅할까요?")) return;
-    try { await hidXfer([0xF0, 0x05]); } catch (_) {}
-    toast("부트로더 진입 요청 완료! PC에 HHKB_BLE 드라이브가 뜹니다.");
+    try { await xfer([0xF0, 0x05]); } catch (_) {}
+    toast("부트로더 진입 요청 완료!");
   };
 
   document.getElementById("btnExport").onclick = () => {
@@ -781,21 +862,17 @@
     if (!f) return;
     try {
       const data = JSON.parse(await f.text());
-      if (Array.isArray(data.slotLayers) && data.slotLayers.length === 4) {
-        slotLayers = data.slotLayers;
-      }
-      if (Array.isArray(data.keymaps) && data.keymaps.length === 4) {
-        keymaps = data.keymaps;
-      }
+      if (Array.isArray(data.slotLayers) && data.slotLayers.length === 4) slotLayers = data.slotLayers;
+      if (Array.isArray(data.keymaps) && data.keymaps.length === 4) keymaps = data.keymaps;
       renderAll();
-      if (device && device.opened) {
-        await hidXfer([0xF0, 0x02, ...slotLayers]);
+      if (isConnected()) {
+        await xfer([0xF0, 0x02, ...slotLayers]);
         for (let l = 0; l < 4; l++) {
           for (const row of HHKB_US_ROWS) {
             for (const k of row) {
               if (k.spacer) continue;
               const code = keymaps[l][k.r][k.c];
-              await hidXfer([0x05, l, k.r, k.c, (code >> 8) & 0xFF, code & 0xFF]);
+              await xfer([0x05, l, k.r, k.c, (code >> 8) & 0xFF, code & 0xFF]);
             }
           }
         }

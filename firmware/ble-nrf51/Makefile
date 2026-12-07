@@ -25,6 +25,7 @@ C_SOURCE_FILES := \
   $(SDK_ROOT)/components/ble/ble_services/ble_dis/ble_dis.c \
   $(SDK_ROOT)/components/ble/ble_services/ble_hids/ble_hids.c \
   $(SDK_ROOT)/components/ble/ble_services/ble_dfu/ble_dfu.c \
+  $(SDK_ROOT)/components/ble/ble_services/ble_nus/ble_nus.c \
   $(SDK_ROOT)/components/ble/device_manager/device_manager_peripheral.c \
   $(SDK_ROOT)/components/libraries/bootloader_dfu/dfu_app_handler.c \
   $(SDK_ROOT)/components/libraries/bootloader_dfu/bootloader_util.c \
@@ -56,6 +57,7 @@ INC_PATHS := \
   -I$(SDK_ROOT)/components/ble/ble_services/ble_dis \
   -I$(SDK_ROOT)/components/ble/ble_services/ble_hids \
   -I$(SDK_ROOT)/components/ble/ble_services/ble_dfu \
+  -I$(SDK_ROOT)/components/ble/ble_services/ble_nus \
   -I$(SDK_ROOT)/components/ble/device_manager
 
 CFLAGS := \

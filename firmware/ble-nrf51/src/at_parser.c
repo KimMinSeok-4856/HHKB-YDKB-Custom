@@ -188,6 +188,22 @@ static void process_line(char * line)
         if (m_cb.uart_write_str) m_cb.uart_write_str(resp);
         return;
     }
+    /* --- Wireless Config Bridge Response (MCU -> BLE NUS Notify) --- */
+    if (strncmp(line, "AT+BLECFG=", 10) == 0)
+    {
+        const char * p = line + 10;
+        uint8_t buf[20];
+        uint8_t len = 0;
+        while (len < sizeof(buf) && p[0] && p[1])
+        {
+            if (!parse_hex_byte(p, &buf[len])) break;
+            len++;
+            p += 2;
+        }
+        if (len > 0 && m_cb.send_cfg_resp) m_cb.send_cfg_resp(buf, len);
+        reply_ok();
+        return;
+    }
     /* --- OTA Recovery Backdoor --- */
     if (strcmp(line, "AT+DFU") == 0)
     {

@@ -23,6 +23,7 @@ typedef struct
     uint8_t  (*active_slot)(void);
     void     (*enter_dfu)(void);
     void     (*sys_reset)(void);
+    void     (*send_cfg_resp)(const uint8_t * data, uint8_t len);
     void     (*uart_write_str)(const char * s);
 } at_callbacks_t;
 

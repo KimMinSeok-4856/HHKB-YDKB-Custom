@@ -220,12 +220,54 @@ void ble51_putc(uint8_t c)
     serial_send(c);
 }
 
+__attribute__((weak))
+void ble51_handle_wireless_cfg(uint8_t *buf, uint8_t len) {
+    (void)buf;
+    (void)len;
+}
+
+static uint8_t hex_nib(uint8_t c) {
+    if (c >= '0' && c <= '9') return c - '0';
+    if (c >= 'A' && c <= 'F') return c - 'A' + 10;
+    if (c >= 'a' && c <= 'f') return c - 'a' + 10;
+    return 0;
+}
+
 void ble51_clear_recv2(void) {
 #ifndef DEBUG_BLE51 // no need to get the result of keyboard command
-    uint8_t i=25; // timeout, maybe not needed.
+    static uint8_t cfg_active = 0;
+    static uint8_t cfg_nib_cnt = 0;
+    static uint8_t cfg_hi = 0;
+    static uint8_t cfg_buf[16];
+    uint8_t i = 48;
     int16_t c = 0;
     while ((c = ble51_getc()) != -1 && i--) {
-        if (i == 24) dprint("RECV2:");
+        uint8_t ch = (uint8_t)c;
+        if (ch == '~') {
+            cfg_active = 1;
+            cfg_nib_cnt = 0;
+            continue;
+        }
+        if (cfg_active) {
+            if (ch == '\n' || ch == '\r') {
+                uint8_t blen = cfg_nib_cnt >> 1;
+                cfg_active = 0;
+                cfg_nib_cnt = 0;
+                if (blen > 0) {
+                    ble51_recv2_finished = 1;
+                    ble51_handle_wireless_cfg(cfg_buf, blen);
+                }
+            } else if ((cfg_nib_cnt >> 1) < sizeof(cfg_buf)) {
+                if ((cfg_nib_cnt & 1) == 0) {
+                    cfg_hi = hex_nib(ch);
+                } else {
+                    cfg_buf[cfg_nib_cnt >> 1] = (uint8_t)((cfg_hi << 4) | hex_nib(ch));
+                }
+                cfg_nib_cnt++;
+            }
+            continue;
+        }
+        if (i == 47) dprint("RECV2:");
         dprintf("%c", c);
     }
     //If i is not 0 and does not time out, all data reception is completed.

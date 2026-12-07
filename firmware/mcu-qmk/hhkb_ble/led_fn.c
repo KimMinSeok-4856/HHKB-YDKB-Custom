@@ -91,6 +91,43 @@ void raw_hid_receive_kb(uint8_t *data, uint8_t length) {
     }
 }
 
+void ble51_handle_wireless_cfg(uint8_t *buf, uint8_t len) {
+    if (len == 0) return;
+    uint8_t resp_len = len;
+    switch (buf[0]) {
+        case id_dynamic_keymap_get_keycode: {
+            uint16_t kc = dynamic_keymap_get_keycode(buf[1], buf[2], buf[3]);
+            buf[4] = (uint8_t)(kc >> 8);
+            buf[5] = (uint8_t)(kc & 0xFF);
+            resp_len = 6;
+            break;
+        }
+        case id_dynamic_keymap_set_keycode:
+            dynamic_keymap_set_keycode(buf[1], buf[2], buf[3], (uint16_t)((buf[4] << 8) | buf[5]));
+            resp_len = 6;
+            break;
+        case id_dynamic_keymap_reset:
+            dynamic_keymap_reset();
+            resp_len = 1;
+            break;
+        case 0xF0:
+            raw_hid_receive_kb(buf, 16);
+            resp_len = (buf[1] == 0x01) ? 9 : 6;
+            break;
+        default:
+            buf[0] = id_unhandled;
+            resp_len = 1;
+            break;
+    }
+    static const char hex_tbl[] = "0123456789ABCDEF";
+    ble51_puts("AT+BLECFG=");
+    for (uint8_t i = 0; i < resp_len; i++) {
+        ble51_putc((uint8_t)hex_tbl[buf[i] >> 4]);
+        ble51_putc((uint8_t)hex_tbl[buf[i] & 0x0F]);
+    }
+    ble51_putc('\n');
+}
+
 void led_all_off(void) {
     DDRF  |=  (1<<PF4 |1<<PF1 | 1<<PF0);
     PORTF &= ~(1<<PF4 |1<<PF1 | 1<<PF0);

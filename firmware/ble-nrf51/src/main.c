@@ -18,6 +18,7 @@
 #include "ble_bas.h"
 #include "ble_dis.h"
 #include "ble_dfu.h"
+#include "ble_nus.h"
 #include "dfu_app_handler.h"
 #include "device_manager.h"
 #include "pstorage.h"
@@ -83,6 +84,7 @@ static volatile uint8_t  m_rx_tail = 0;
 static ble_hids_t                m_hids;
 static ble_bas_t                 m_bas;
 static ble_dfu_t                 m_dfus;
+static ble_nus_t                 m_nus;
 static uint16_t                  m_conn_handle   = BLE_CONN_HANDLE_INVALID;
 static bool                      m_in_boot_mode  = false;
 static bool                      m_is_adv        = false;
@@ -566,6 +568,35 @@ static void dfu_reset_prepare(void)
     (void)ble_conn_params_stop();
 }
 
+static void nus_data_handler(ble_nus_t * p_nus, uint8_t * p_data, uint16_t length)
+{
+    (void)p_nus;
+    if (length == 0 || length > 16) return;
+
+    /* Forward raw config frame to ATmega32U4 over UART as "~<HEX>\n" */
+    static const char hex[] = "0123456789ABCDEF";
+    char frame[40];
+    uint8_t pos = 0;
+    frame[pos++] = '~';
+    for (uint16_t i = 0; i < length; i++)
+    {
+        frame[pos++] = hex[(p_data[i] >> 4) & 0x0F];
+        frame[pos++] = hex[p_data[i] & 0x0F];
+    }
+    frame[pos++] = '\n';
+    frame[pos]   = '\0';
+    uart0_write_str(frame);
+}
+
+static void nus_service_init(void)
+{
+    ble_nus_init_t nus_init;
+    memset(&nus_init, 0, sizeof(nus_init));
+    nus_init.data_handler = nus_data_handler;
+    uint32_t err_code     = ble_nus_init(&m_nus, &nus_init);
+    APP_ERROR_CHECK(err_code);
+}
+
 static void dfu_service_init(void)
 {
     ble_dfu_init_t dfus_init;
@@ -666,6 +697,7 @@ static void ble_evt_dispatch(ble_evt_t * p_ble_evt)
     ble_hids_on_ble_evt(&m_hids, p_ble_evt);
     ble_bas_on_ble_evt(&m_bas, p_ble_evt);
     ble_dfu_on_ble_evt(&m_dfus, p_ble_evt);
+    ble_nus_on_ble_evt(&m_nus, p_ble_evt);
 }
 
 static void sys_evt_dispatch(uint32_t sys_evt)
@@ -825,6 +857,20 @@ static void cb_sys_reset(void)
     (void)sd_nvic_SystemReset();
 }
 
+static void cb_send_cfg_resp(const uint8_t * data, uint8_t len)
+{
+    if (m_conn_handle == BLE_CONN_HANDLE_INVALID || len == 0 || len > 20) return;
+    uint8_t buf[20];
+    memcpy(buf, data, len);
+    /* Always stamp ground-truth active BLE slot & connection state on GET_STATE (0xF0 0x01) */
+    if (len >= 4 && buf[0] == 0xF0 && buf[1] == 0x01)
+    {
+        buf[2] = slot_mgr_active_slot();
+        buf[3] = 1;
+    }
+    (void)ble_nus_string_send(&m_nus, buf, len);
+}
+
 /* -------------------------------------------------------------------------- */
 /* Main                                                                       */
 /* -------------------------------------------------------------------------- */
@@ -840,6 +886,7 @@ int main(void)
     dis_init();
     bas_init();
     hids_init();
+    nus_service_init();
     dfu_service_init();
 
     ble_conn_params_init_t cp_init;
@@ -870,6 +917,7 @@ int main(void)
         .active_slot    = slot_mgr_active_slot,
         .enter_dfu      = cb_enter_dfu,
         .sys_reset      = cb_sys_reset,
+        .send_cfg_resp  = cb_send_cfg_resp,
         .uart_write_str = uart0_write_str
     };
     at_parser_init(&at_cb);

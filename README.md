@@ -41,13 +41,16 @@ HHKB-YDKB-Custom/
 └── reference/                 # 순정 복구용 공식 Vial/YDKB/BLE 0.8.2 백업
 ```
 
-## 전용 WebHID GUI 설정 프로그램 실행
+## 전용 WebBLE / WebHID GUI 설정 프로그램 실행
 
 ```powershell
 .\scripts\run_app.ps1
 ```
-Chrome 또는 Edge에서 `http://localhost:8765/`가 열리며, USB 미연결 상태에서도 데모 모드로 미리 키맵과 슬롯별 레이아웃을 설계하고 JSON으로 백업할 수 있습니다.
-- **슬롯별 레이아웃 자동 전환:** Slot 1~4에 서로 다른 기본 레이어(`Layer 0 Windows` / `Layer 2 macOS` / `Layer 3 Custom`, `Layer 1` 공용 Fn)를 지정해 EEPROM에 저장하면 슬롯 전환 시 키 배열도 자동으로 바뀝니다.
+Chrome 또는 Edge에서 `http://localhost:8765/`가 열립니다:
+- **무선 키맵 편집 (Web Bluetooth):** USB 케이블 없이 블루투스로 연결된 상태에서 실시간으로 키맵/레이어/슬롯 설정 변경 (`nRF51822` NUS GATT `6E400001-...` ↔ `ATmega32U4` UART 브리지)
+- **유선 키맵 편집 (WebHID):** USB 연결 시 `0x9D5B:0x19C0` Raw HID로 동일하게 편집
+- **현재 슬롯 집중 UI:** 현재 연결된 BLE 슬롯 번호(`Slot 1~4`)와 해당 슬롯의 기본 레이아웃만 깔끔하게 표시하며, 필요 시 1~4 버튼으로 즉시 전환 가능
+- **오프라인 데모 모드:** 보드 미연결 상태에서도 미리 키맵을 설계해 JSON 백업/복원 가능
 
 ## Phase 1 커스텀 Vial-QMK 빌드 및 단축키
 
